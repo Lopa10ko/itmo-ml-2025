@@ -11,6 +11,7 @@ Most lab reports are Jupyter notebooks combining code, explanations, visualizati
 | [Machine Learning](#machine-learning) | Applied ML: tabular prediction, clustering, forecasting, computer vision, and transformers | [`ml/`](ml/) · labs 1–12, with supporting artifacts only for labs 7–8 |
 | [Mathematical Foundations of Machine Learning](#mathematical-foundations-of-machine-learning) | Linear algebra, numerical optimization, multivariate analysis, and probabilistic modeling | [`mfml/`](mfml/) · 4 labs and team reports |
 | [Deep Learning](#deep-learning) | CNNs, language model fine-tuning, agent systems, and generative models | [`dl/`](dl/) · 4 labs |
+| [Computer Vision](#computer-vision) | Seismic volume reconstruction | [`cv/independent-work/`](cv/independent-work/) · 2 final notebooks |
 | [Machine Learning for Time Series](#machine-learning-for-time-series) | Signal characterization, forecasting, causal analysis, reconstructed dynamics, and event processes | [`tsml/`](tsml/) · 8 labs |
 | [Automated Machine Learning](#automated-machine-learning) | Hyperparameter optimization, meta-features, algorithm selection, and neural architecture search | [`automl/`](automl/) · 3 labs |
 | [Large Language Models (BLLM)](#large-language-models-bllm) | LangChain pipelines, structured extraction, tool calling, and dialogue state | [`bllm/`](bllm/) · 1 lab |
@@ -57,6 +58,13 @@ Controlled experiments on neural architectures, training choices, and evaluation
 | 2 · Language model fine-tuning | Prepare OASST1 conversations, fine-tune a causal transformer, evaluate perplexity/BLEU/ROUGE, and examine decoding choices. | [Notebook](dl/lab-2/334771_lab_2_llm.ipynb) · [Assignment](dl/lab-2/Lab_2.pdf) · [Requirements](dl/lab-2/requirements.txt) |
 | 3 · Agentic scientific review | Compare a baseline review pipeline with supervisor/planner/worker orchestration through controlled experiments, ablations, and evaluation. | [Notebook](dl/lab-3/334771_lab_3_mas.ipynb) · [Assignment](dl/lab-3/Lab_3.pdf) · [Requirements](dl/lab-3/requirements.txt) · [Results cache](dl/lab-3/results_cache.zip) |
 | 4 · Autoencoders and generation | Compare PCA, AE, VAE, and GAN on MNIST; study latent spaces, generation, reconstruction, and denoising. | [Notebook](dl/lab-4/334771_lab_4_vae.ipynb) · [Assignment](dl/lab-4/Lab_4.pdf) · [Requirements](dl/lab-4/requirements.txt) |
+
+## Computer Vision
+
+The independent assignment reconstructs missing regions in two 3D seismic volumes. An adaptive ensemble fills an interior gap, and a U-Net extrapolates the missing edge bands. Both notebooks include training and inference code, evaluation on artificially masked data, and plots of the reconstructed volumes. Running inference requires the corresponding course data and model checkpoint.
+
+- [Inpainting notebook](cv/independent-work/inpainting_solution.ipynb)
+- [Outpainting notebook](cv/independent-work/outpainting_solution.ipynb)
 
 ## Machine Learning for Time Series
 
