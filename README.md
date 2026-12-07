@@ -14,7 +14,7 @@ Most lab reports are Jupyter notebooks combining code, explanations, visualizati
 | [Computer Vision](#computer-vision) | Seismic volume reconstruction | [`cv/independent-work/`](cv/independent-work/) · 2 final notebooks |
 | [Machine Learning for Time Series](#machine-learning-for-time-series) | Signal characterization, forecasting, causal analysis, reconstructed dynamics, and event processes | [`tsml/`](tsml/) · 8 labs |
 | [Automated Machine Learning](#automated-machine-learning) | Hyperparameter optimization, meta-features, algorithm selection, and neural architecture search | [`automl/`](automl/) · 3 labs |
-| [Large Language Models (BLLM)](#large-language-models-bllm) | LangChain pipelines, structured extraction, tool calling, and dialogue state | [`bllm/`](bllm/) · 1 lab |
+| [Large Language Models (BLLM)](#large-language-models-bllm) | LangChain pipelines, structured extraction, tool calling, dialogue state, and retrieval-augmented generation (RAG) | [`bllm/`](bllm/) · 2 labs |
 
 ## Machine Learning
 
@@ -93,11 +93,12 @@ Experiments on how to choose model configurations and learning algorithms automa
 
 ## Large Language Models (BLLM)
 
-Language model applications with validated outputs and explicit execution steps. The first lab interprets shopping requests with LangChain, validates search parameters with Pydantic, and retrieves products from SQLite. It also examines parsing retries, tool calling, reasoning modes, and follow-up requests.
+The first lab interprets shopping requests with LangChain, validates search parameters with Pydantic, and retrieves products from SQLite. It also examines parsing retries, tool calling, reasoning modes, and follow-up requests. The second lab answers questions in Russian using the English PostgreSQL 17 documentation. It compares a single vector search with an agent that can refine queries, search for exact terms, and open files.
 
 | Lab | What it is about | Artifacts |
 | --- | --- | --- |
 | 1 · Catalogue assistant | Build and evaluate a natural-language product search pipeline, with structured extraction, tool calls, error handling, execution logs, and dialogue state. | [Setup and usage](bllm/lab-1/README.md) · [Assignment](bllm/lab-1/SPECIFICATION.md) · [Report](bllm/lab-1/artifacts/report.md) · [Recorded results](bllm/lab-1/artifacts/results.json) · [Source](bllm/lab-1/catalogue/) · [Tests](bllm/lab-1/tests/) |
+| 2 · PostgreSQL documentation assistant | Compare baseline and agentic RAG on 12 questions about indexes and query plans. Evaluate answer quality, citation support, response time, and the number of model and tool calls. | [Setup and usage](bllm/lab-2/README.md) · [Questions and expected answers](bllm/lab-2/fixtures/questions.json) · [Report](bllm/lab-2/REPORT.md) · [Recorded results](bllm/lab-2/artifacts/summary.json) · [Source](bllm/lab-2/rag/) · [Tests](bllm/lab-2/tests/) |
 
 ## Presentations
 
