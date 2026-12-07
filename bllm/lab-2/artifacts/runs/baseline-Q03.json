@@ -1,0 +1,68 @@
+{
+  "case": "Q03",
+  "question": "Что происходит с запросом при EXPLAIN ANALYZE и что обозначает actual time?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Что происходит с запросом при EXPLAIN ANALYZE и что обозначает actual time?"
+      },
+      "ids": [
+        "s:using-explain:685-697",
+        "s:using-explain:109-133",
+        "s:using-explain:501-514",
+        "s:using-explain:470-499",
+        "s:using-explain:699-722"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:using-explain:685-697",
+    "s:using-explain:109-133",
+    "s:using-explain:501-514",
+    "s:using-explain:470-499",
+    "s:using-explain:699-722"
+  ],
+  "context_ids": [
+    "s:using-explain:685-697",
+    "s:using-explain:109-133",
+    "s:using-explain:501-514",
+    "s:using-explain:470-499",
+    "s:using-explain:699-722"
+  ],
+  "citations": [
+    {
+      "id": "s:using-explain:470-499",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 470,
+      "end": 499,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE"
+      ]
+    },
+    {
+      "id": "s:using-explain:501-514",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 501,
+      "end": 514,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "При использовании EXPLAIN ANALYZE запрос фактически выполняется, после чего отображаются фактические количество строк и время выполнения, накопленные в каждом узле плана, наряду с оценками планировщика. Поле actual time обозначает время выполнения узла в миллисекундах реального времени (real time). Если узел выполняется несколько раз (loops > 1), значения actual time и rows являются средними на одно выполнение; для получения общего времени нужно умножить на значение loops.",
+    "source_ids": [
+      "s:using-explain:470-499",
+      "s:using-explain:501-514"
+    ],
+    "status": "answered"
+  },
+  "context_chars": 7358,
+  "raw_answer": "{\n  \"answer\": \"При использовании EXPLAIN ANALYZE запрос фактически выполняется, после чего отображаются фактические количество строк и время выполнения, накопленные в каждом узле плана, наряду с оценками планировщика. Поле actual time обозначает время выполнения узла в миллисекундах реального времени (real time). Если узел выполняется несколько раз (loops > 1), значения actual time и rows являются средними на одно выполнение; для получения общего времени нужно умножить на значение loops.\",\n  \"source_ids\": [\n    \"s:using-explain:470-499\",\n    \"s:using-explain:501-514\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.487
+}

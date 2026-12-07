@@ -1,0 +1,55 @@
+{
+  "baseline": {
+    "cases": 12,
+    "grades": {
+      "full": 4,
+      "partial": 3,
+      "wrong": 2,
+      "abstained": 3
+    },
+    "citations": {
+      "supported": 6,
+      "unsupported": 6,
+      "no_claims": 0
+    },
+    "median_seconds": 1.355,
+    "llm_calls": 12,
+    "tools": {
+      "search_docs": 12,
+      "search_fulltext": 0,
+      "grep_corpus": 0,
+      "list_dir": 0,
+      "read_file": 0
+    },
+    "stops": {
+      "baseline_complete": 12
+    }
+  },
+  "agent": {
+    "cases": 12,
+    "grades": {
+      "full": 8,
+      "partial": 1,
+      "wrong": 0,
+      "abstained": 3
+    },
+    "citations": {
+      "supported": 11,
+      "unsupported": 0,
+      "no_claims": 1
+    },
+    "median_seconds": 4.959,
+    "llm_calls": 75,
+    "tools": {
+      "search_docs": 22,
+      "search_fulltext": 2,
+      "grep_corpus": 18,
+      "list_dir": 2,
+      "read_file": 16
+    },
+    "stops": {
+      "model_finished": 3,
+      "step_limit": 9
+    }
+  }
+}

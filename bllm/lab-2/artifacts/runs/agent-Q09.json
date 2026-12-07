@@ -1,0 +1,286 @@
+{
+  "case": "Q09",
+  "question": "Как запретить имена, различающиеся лишь регистром, и нужен ли отдельный обычный индекс на первичный ключ той же таблицы?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "case-insensitive identifier comparison forbid names differing only by case"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37",
+        "s:indexes-opclass:32-69",
+        "s:indexes-types:14-38",
+        "s:indexes-index-only-scans:1-17",
+        "s:indexes-index-only-scans:19-39"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          },
+          {
+            "id": "s:indexes-opclass:32-69",
+            "path": "docs/indexes/indexes-opclass.md",
+            "start": 32,
+            "end": 69,
+            "excerpt": "Note that you should also create an index with the default operator class if you want queries involving\nordinary `<`, `<=`, `>`, or `>=` comparisons to use an index. Such queries cannot use the `xxx_pattern_ops`\noperator classes. (Ordinary equality comparisons can use these operator classes, however.) It is possible to\ncreate multiple indexes on the same column with different operator classes. If you do use the C locale, you\ndo not need the `xxx_pattern_ops` operator classes, because an index with the default operator class is\nusable for pattern-matching queries in the C locale.\n\nThe following query shows all defined operator classes:\n\n```\nSE"
+          },
+          {
+            "id": "s:indexes-types:14-38",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 14,
+            "end": 38,
+            "excerpt": "### 11.2.1. B-Tree {#INDEXES-TYPES-BTREE}\n\nB-trees can handle equality and range queries on data that can be sorted into some ordering. In particular,\nthe PostgreSQL query planner will consider using a B-tree index whenever an indexed column is involved in a\ncomparison using one of these operators:\n\n```\n<   <=   =   >=   >\n```\n\nConstructs equivalent to combinations of these operators, such as `BETWEEN` and `IN`, can also be\nimplemented with a B-tree index search. Also, an `IS NULL` or `IS NOT NULL` condition on an index column can\nbe used with a B-tree index.\n\nThe optimizer can also use a B-tree index for queries involving the pattern matchin"
+          },
+          {
+            "id": "s:indexes-index-only-scans:1-17",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 1,
+            "end": 17,
+            "excerpt": "## 11.9. Index-Only Scans and Covering Indexes {#INDEXES-INDEX-ONLY-SCANS}\n\nAll indexes in PostgreSQL are *secondary* indexes, meaning that each index is stored separately from the\ntable's main data area (which is called the table's *heap* in PostgreSQL terminology). This means that in an\nordinary index scan, each row retrieval requires fetching data from both the index and the heap.\nFurthermore, while the index entries that match a given indexable `WHERE` condition are usually close\ntogether in the index, the table rows they reference might be anywhere in the heap. The heap-access portion\nof an index scan thus involves a lot of random access"
+          },
+          {
+            "id": "s:indexes-index-only-scans:19-39",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 19,
+            "end": 39,
+            "excerpt": "1. The index type must support index-only scans. B-tree indexes always do. GiST and SP-GiST indexes support\nindex-only scans for some operator classes but not others. Other index types have no support. The underlying\nrequirement is that the index must physically store, or else be able to reconstruct, the original data value\nfor each index entry. As a counterexample, GIN indexes cannot support index-only scans because each index\nentry typically holds only part of the original data value.\n2. The query must reference only columns stored in the index. For example, given an index on columns `x` and\n`y` of a table that also has a column `z`, these "
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "primary key automatically creates unique index"
+      },
+      "ids": [
+        "s:indexes-unique:1-24",
+        "s:indexes-partial:126-161",
+        "s:indexes-index-only-scans:58-94",
+        "s:indexes-index-only-scans:148-167",
+        "s:indexes-expressional:1-37"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-unique:1-24",
+            "path": "docs/indexes/indexes-unique.md",
+            "start": 1,
+            "end": 24,
+            "excerpt": "## 11.6. Unique Indexes {#INDEXES-UNIQUE}\n\nIndexes can also be used to enforce uniqueness of a column's value, or the uniqueness of the combined values\nof more than one column.\n\n```\nCREATE UNIQUE INDEX name ON table (column [, ...]) [ NULLS [ NOT ] DISTINCT ];\n```\n\nCurrently, only B-tree indexes can be declared unique.\n\nWhen an index is declared unique, multiple table rows with equal indexed values are not allowed. By default,\nnull values in a unique column are not considered equal, allowing multiple nulls in the column. The `NULLS\nNOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index\nwill"
+          },
+          {
+            "id": "s:indexes-partial:126-161",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 126,
+            "end": 161,
+            "excerpt": "A third possible use for partial indexes does not require the index to be used in queries at all. The idea\nhere is to create a unique index over a subset of a table, as in\n[Example 11.3](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX3\n\"Example 11.3. Setting up a Partial Unique Index\"). This enforces uniqueness among the rows that satisfy the\nindex predicate, without constraining those that do not.\n\n**Example 11.3. Setting up a Partial Unique Index**\n\nSuppose that we have a table describing test outcomes. We wish to ensure that there is only one “successful”\nentry for a given subject and target combination, but ther"
+          },
+          {
+            "id": "s:indexes-index-only-scans:58-94",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 58,
+            "end": 94,
+            "excerpt": "In short, while an index-only scan is possible given the two fundamental requirements, it will be a win only\nif a significant fraction of the table's heap pages have their all-visible map bits set. But tables in which\na large fraction of the rows are unchanging are common enough to make this type of scan very useful in\npractice.\n\nTo make effective use of the index-only scan feature, you might choose to create a *covering index*, which\nis an index specifically designed to include the columns needed by a particular type of query that you run\nfrequently. Since queries typically need to retrieve more columns than just the ones they search on,\nPos"
+          },
+          {
+            "id": "s:indexes-index-only-scans:148-167",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 148,
+            "end": 167,
+            "excerpt": "Partial indexes also have interesting interactions with index-only scans. Consider the partial index shown\nin [Example 11.3](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX3\n\"Example 11.3. Setting up a Partial Unique Index\"):\n\n```\nCREATE UNIQUE INDEX tests_success_constraint ON tests (subject, target)\n    WHERE success;\n```\n\nIn principle, we could do an index-only scan on this index to satisfy a query like\n\n```\nSELECT target FROM tests WHERE subject = 'some-subject' AND success;\n```\n\nBut there's a problem: the `WHERE` clause refers to `success` which is not available as a result column of\nthe index. Nonetheless, an "
+          },
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "primary key.*index",
+        "regular_expression": true
+      },
+      "ids": [
+        "s:indexes-unique:1-24"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/indexes/indexes-unique.md",
+            "line": 18,
+            "text": "table. The index covers the columns that make up the primary key or unique constraint (a multicolumn index,",
+            "ids": [
+              "s:indexes-unique:1-24"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-unique.md"
+      },
+      "ids": [
+        "s:indexes-unique:1-24"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-unique.md",
+        "start": 1,
+        "end": 24,
+        "ids": [
+          "s:indexes-unique:1-24"
+        ],
+        "text": "## 11.6. Unique Indexes {#INDEXES-UNIQUE}\n\nIndexes can also be used to enforce uniqueness of a column's value, or the uniqueness of the combined values\nof more than one column.\n\n```\nCREATE UNIQUE INDEX name ON table (column [, ...]) [ NULLS [ NOT ] DISTINCT ];\n```\n\nCurrently, only B-tree indexes can be declared unique.\n\nWhen an index is declared unique, multiple table rows with equal indexed values are not allowed. By default,\nnull values in a unique column are not considered equal, allowing multiple nulls in the column. The `NULLS\nNOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index\nwill only reject cases where all indexed columns are equal in multiple rows.\n\nPostgreSQL automatically creates a unique index when a unique constraint or primary key is defined for a\ntable. The index covers the columns that make up the primary key or unique constraint (a multicolumn index,\nif appropriate), and is the mechanism that enforces the constraint.\n\n### Note\n\nThere's no need to manually create indexes on unique columns; doing so would just duplicate the\nautomatically-created index."
+      }
+    },
+    {
+      "step": 5,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "identifier case sensitivity quoted identifiers unquoted lowercased"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37",
+        "s:using-explain:135-165",
+        "s:using-explain:273-293",
+        "s:using-explain:109-133",
+        "s:indexes-examine:16-31"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          },
+          {
+            "id": "s:using-explain:135-165",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 135,
+            "end": 165,
+            "excerpt": "Here the planner has decided to use a two-step plan: the child plan node visits an index to find the\nlocations of rows matching the index condition, and then the upper plan node actually fetches those rows\nfrom the table itself. Fetching rows separately is much more expensive than reading them sequentially, but\nbecause not all the pages of the table have to be visited, this is still cheaper than a sequential scan.\n(The reason for using two plan levels is that the upper plan node sorts the row locations identified by the\nindex into physical order before reading them, to minimize the cost of separate fetches. The “bitmap”\nmentioned in the node "
+          },
+          {
+            "id": "s:using-explain:273-293",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 273,
+            "end": 293,
+            "excerpt": "In this plan, we have a nested-loop join node with two table scans as inputs, or children. The indentation\nof the node summary lines reflects the plan tree structure. The join's first, or “outer”, child is a bitmap\nscan similar to those we saw before. Its cost and row count are the same as we'd get from `SELECT ... WHERE\nunique1 < 10` because we are applying the `WHERE` clause `unique1 < 10` at that node. The `t1.unique2 =\nt2.unique2` clause is not relevant yet, so it doesn't affect the row count of the outer scan. The\nnested-loop join node will run its second, or “inner” child once for each row obtained from the outer child.\nColumn values fr"
+          },
+          {
+            "id": "s:using-explain:109-133",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 109,
+            "end": 133,
+            "excerpt": "Notice that the `EXPLAIN` output shows the `WHERE` clause being applied as a “filter” condition attached to\nthe Seq Scan plan node. This means that the plan node checks the condition for each row it scans, and\noutputs only the ones that pass the condition. The estimate of output rows has been reduced because of the\n`WHERE` clause. However, the scan will still have to visit all 10000 rows, so the cost hasn't decreased; in\nfact it has gone up a bit (by 10000 *\n[cpu_operator_cost](https://www.postgresql.org/docs/17/runtime-config-query.html#GUC-CPU-OPERATOR-COST), to\nbe exact) to reflect the extra CPU time spent checking the `WHERE` condition.\n\n"
+          },
+          {
+            "id": "s:indexes-examine:16-31",
+            "path": "docs/indexes/indexes-examine.md",
+            "start": 16,
+            "end": 31,
+            "excerpt": "- Always run [ANALYZE](https://www.postgresql.org/docs/17/sql-analyze.html \"ANALYZE\") first. This command\ncollects statistics about the distribution of the values in the table. This information is required to\nestimate the number of rows returned by a query, which is needed by the planner to assign realistic costs to\neach possible query plan. In absence of any real statistics, some default values are assumed, which are\nalmost certain to be inaccurate. Examining an application's index usage without having run `ANALYZE` is\ntherefore a lost cause. See\n[Section 24.1.3](https://www.postgresql.org/docs/17/routine-vacuuming.html#VACUUM-FOR-STATISTICS"
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "case-insensitive"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/indexes/indexes-expressional.md",
+            "line": 7,
+            "text": "For example, a common way to do case-insensitive comparisons is to use the `lower` function:",
+            "ids": [
+              "s:indexes-expressional:1-37"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-expressional:1-37",
+    "s:indexes-opclass:32-69",
+    "s:indexes-types:14-38",
+    "s:indexes-index-only-scans:1-17",
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-unique:1-24",
+    "s:indexes-partial:126-161",
+    "s:indexes-index-only-scans:58-94",
+    "s:indexes-index-only-scans:148-167",
+    "s:using-explain:135-165",
+    "s:using-explain:273-293",
+    "s:using-explain:109-133",
+    "s:indexes-examine:16-31"
+  ],
+  "context_ids": [
+    "s:indexes-expressional:1-37",
+    "s:indexes-unique:1-24",
+    "s:indexes-opclass:32-69",
+    "s:indexes-partial:126-161",
+    "s:using-explain:135-165"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-expressional:1-37",
+      "path": "docs/indexes/indexes-expressional.md",
+      "start": 1,
+      "end": 37,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-expressional.html#INDEXES-EXPRESSIONAL"
+      ]
+    },
+    {
+      "id": "s:indexes-unique:1-24",
+      "path": "docs/indexes/indexes-unique.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "Чтобы запретить имена, различающиеся лишь регистром, создайте уникальный индекс на выражение `lower(col1)` (например, `CREATE UNIQUE INDEX ... ON table (lower(col1))`). Отдельный обычный индекс на первичный ключ той же таблицы не нужен, так как PostgreSQL автоматически создает уникальный индекс при определении первичного ключа, и ручное создание дублирующего индекса не требуется.",
+    "source_ids": [
+      "s:indexes-expressional:1-37",
+      "s:indexes-unique:1-24"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 8216,
+  "raw_answer": "{\n  \"answer\": \"Чтобы запретить имена, различающиеся лишь регистром, создайте уникальный индекс на выражение `lower(col1)` (например, `CREATE UNIQUE INDEX ... ON table (lower(col1))`). Отдельный обычный индекс на первичный ключ той же таблицы не нужен, так как PostgreSQL автоматически создает уникальный индекс при определении первичного ключа, и ручное создание дублирующего индекса не требуется.\",\n  \"source_ids\": [\n    \"s:indexes-expressional:1-37\",\n    \"s:indexes-unique:1-24\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 5.05
+}

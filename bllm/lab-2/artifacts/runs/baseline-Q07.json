@@ -1,0 +1,58 @@
+{
+  "case": "Q07",
+  "question": "Почему B-tree может ускорить ORDER BY … LIMIT и как по EXPLAIN проверить, что отдельная сортировка не понадобилась?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Почему B-tree может ускорить ORDER BY … LIMIT и как по EXPLAIN проверить, что отдельная сортировка не понадобилась?"
+      },
+      "ids": [
+        "s:indexes-ordering:1-24",
+        "s:indexes-types:14-38",
+        "s:indexes-multicolumn:30-51",
+        "s:indexes-ordering:26-44",
+        "s:indexes-index-only-scans:118-146"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-ordering:1-24",
+    "s:indexes-types:14-38",
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-ordering:26-44",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "context_ids": [
+    "s:indexes-ordering:1-24",
+    "s:indexes-types:14-38",
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-ordering:26-44",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-ordering:1-24",
+      "path": "docs/indexes/indexes-ordering.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-ordering.html#INDEXES-ORDERING"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "B-tree ускоряет ORDER BY ... LIMIT, потому что позволяет получить первые n строк напрямую из индекса в нужном порядке, не сканируя остаток таблицы, тогда как явная сортировка должна обработать все данные. В EXPLAIN отсутствие отдельной сортировки подтверждается тем, что в плане нет узла Sort, а используется сканирование индекса (Index Scan или Index Only Scan), которое уже возвращает данные в отсортированном порядке.",
+    "source_ids": [
+      "s:indexes-ordering:1-24"
+    ],
+    "status": "answered"
+  },
+  "context_chars": 8664,
+  "raw_answer": "{\n  \"answer\": \"B-tree ускоряет ORDER BY ... LIMIT, потому что позволяет получить первые n строк напрямую из индекса в нужном порядке, не сканируя остаток таблицы, тогда как явная сортировка должна обработать все данные. В EXPLAIN отсутствие отдельной сортировки подтверждается тем, что в плане нет узла Sort, а используется сканирование индекса (Index Scan или Index Only Scan), которое уже возвращает данные в отсортированном порядке.\",\n  \"source_ids\": [\n    \"s:indexes-ordering:1-24\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.38
+}

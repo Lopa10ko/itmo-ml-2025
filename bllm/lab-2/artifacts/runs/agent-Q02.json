@@ -1,0 +1,220 @@
+{
+  "case": "Q02",
+  "question": "Как PostgreSQL трактует NULL в уникальном индексе по умолчанию и с NULLS NOT DISTINCT?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "unique index NULL values NULLS NOT DISTINCT"
+      },
+      "ids": [
+        "s:indexes-unique:1-24",
+        "s:indexes-partial:126-161",
+        "s:indexes-ordering:26-44",
+        "s:indexes-index-only-scans:19-39",
+        "s:indexes-multicolumn:1-28"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-unique:1-24",
+            "path": "docs/indexes/indexes-unique.md",
+            "start": 1,
+            "end": 24,
+            "excerpt": "## 11.6. Unique Indexes {#INDEXES-UNIQUE}\n\nIndexes can also be used to enforce uniqueness of a column's value, or the uniqueness of the combined values\nof more than one column.\n\n```\nCREATE UNIQUE INDEX name ON table (column [, ...]) [ NULLS [ NOT ] DISTINCT ];\n```\n\nCurrently, only B-tree indexes can be declared unique.\n\nWhen an index is declared unique, multiple table rows with equal indexed values are not allowed. By default,\nnull values in a unique column are not considered equal, allowing multiple nulls in the column. The `NULLS\nNOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index\nwill"
+          },
+          {
+            "id": "s:indexes-partial:126-161",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 126,
+            "end": 161,
+            "excerpt": "A third possible use for partial indexes does not require the index to be used in queries at all. The idea\nhere is to create a unique index over a subset of a table, as in\n[Example 11.3](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX3\n\"Example 11.3. Setting up a Partial Unique Index\"). This enforces uniqueness among the rows that satisfy the\nindex predicate, without constraining those that do not.\n\n**Example 11.3. Setting up a Partial Unique Index**\n\nSuppose that we have a table describing test outcomes. We wish to ensure that there is only one “successful”\nentry for a given subject and target combination, but ther"
+          },
+          {
+            "id": "s:indexes-ordering:26-44",
+            "path": "docs/indexes/indexes-ordering.md",
+            "start": 26,
+            "end": 44,
+            "excerpt": "```\nCREATE INDEX test2_info_nulls_low ON test2 (info NULLS FIRST);\nCREATE INDEX test3_desc_index ON test3 (id DESC NULLS LAST);\n```\n\nAn index stored in ascending order with nulls first can satisfy either `ORDER BY x ASC NULLS FIRST` or\n`ORDER BY x DESC NULLS LAST` depending on which direction it is scanned in.\n\nYou might wonder why bother providing all four options, when two options together with the possibility of\nbackward scan would cover all the variants of `ORDER BY`. In single-column indexes the options are indeed\nredundant, but in multicolumn indexes they can be useful. Consider a two-column index on `(x, y)`: this can\nsatisfy `ORDER BY"
+          },
+          {
+            "id": "s:indexes-index-only-scans:19-39",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 19,
+            "end": 39,
+            "excerpt": "1. The index type must support index-only scans. B-tree indexes always do. GiST and SP-GiST indexes support\nindex-only scans for some operator classes but not others. Other index types have no support. The underlying\nrequirement is that the index must physically store, or else be able to reconstruct, the original data value\nfor each index entry. As a counterexample, GIN indexes cannot support index-only scans because each index\nentry typically holds only part of the original data value.\n2. The query must reference only columns stored in the index. For example, given an index on columns `x` and\n`y` of a table that also has a column `z`, these "
+          },
+          {
+            "id": "s:indexes-multicolumn:1-28",
+            "path": "docs/indexes/indexes-multicolumn.md",
+            "start": 1,
+            "end": 28,
+            "excerpt": "## 11.3. Multicolumn Indexes {#INDEXES-MULTICOLUMN}\n\nAn index can be defined on more than one column of a table. For example, if you have a table of this form:\n\n```\nCREATE TABLE test2 (\n  major int,\n  minor int,\n  name varchar\n);\n```\n\n(say, you keep your `/dev` directory in a database...) and you frequently issue queries like:\n\n```\nSELECT name FROM test2 WHERE major = constant AND minor = constant;\n```\n\nthen it might be appropriate to define an index on the columns `major` and `minor` together, e.g.:\n\n```\nCREATE INDEX test2_mm_idx ON test2 (major, minor);\n```\n\nCurrently, only the B-tree, GiST, GIN, and BRIN index types support multiple-key-co"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-unique.md",
+        "start": 1,
+        "end": 60
+      },
+      "ids": [
+        "s:indexes-unique:1-24"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-unique.md",
+        "start": 1,
+        "end": 24,
+        "ids": [
+          "s:indexes-unique:1-24"
+        ],
+        "text": "## 11.6. Unique Indexes {#INDEXES-UNIQUE}\n\nIndexes can also be used to enforce uniqueness of a column's value, or the uniqueness of the combined values\nof more than one column.\n\n```\nCREATE UNIQUE INDEX name ON table (column [, ...]) [ NULLS [ NOT ] DISTINCT ];\n```\n\nCurrently, only B-tree indexes can be declared unique.\n\nWhen an index is declared unique, multiple table rows with equal indexed values are not allowed. By default,\nnull values in a unique column are not considered equal, allowing multiple nulls in the column. The `NULLS\nNOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index\nwill only reject cases where all indexed columns are equal in multiple rows.\n\nPostgreSQL automatically creates a unique index when a unique constraint or primary key is defined for a\ntable. The index covers the columns that make up the primary key or unique constraint (a multicolumn index,\nif appropriate), and is the mechanism that enforces the constraint.\n\n### Note\n\nThere's no need to manually create indexes on unique columns; doing so would just duplicate the\nautomatically-created index."
+      }
+    },
+    {
+      "step": 3,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "NULLS NOT DISTINCT"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 4,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "NULLS NOT DISTINCT",
+        "regular_expression": true
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 5,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "NOT DISTINCT"
+      },
+      "ids": [
+        "s:indexes-unique:1-24"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/indexes/indexes-unique.md",
+            "line": 14,
+            "text": "NOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index",
+            "ids": [
+              "s:indexes-unique:1-24"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "unique constraint NULLS NOT DISTINCT SQL syntax"
+      },
+      "ids": [
+        "s:indexes-unique:1-24",
+        "s:using-explain:135-165",
+        "s:indexes-partial:126-161",
+        "s:using-explain:724-748",
+        "s:indexes-index-only-scans:19-39"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-unique:1-24",
+            "path": "docs/indexes/indexes-unique.md",
+            "start": 1,
+            "end": 24,
+            "excerpt": "## 11.6. Unique Indexes {#INDEXES-UNIQUE}\n\nIndexes can also be used to enforce uniqueness of a column's value, or the uniqueness of the combined values\nof more than one column.\n\n```\nCREATE UNIQUE INDEX name ON table (column [, ...]) [ NULLS [ NOT ] DISTINCT ];\n```\n\nCurrently, only B-tree indexes can be declared unique.\n\nWhen an index is declared unique, multiple table rows with equal indexed values are not allowed. By default,\nnull values in a unique column are not considered equal, allowing multiple nulls in the column. The `NULLS\nNOT DISTINCT` option modifies this and causes the index to treat nulls as equal. A multicolumn unique index\nwill"
+          },
+          {
+            "id": "s:using-explain:135-165",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 135,
+            "end": 165,
+            "excerpt": "Here the planner has decided to use a two-step plan: the child plan node visits an index to find the\nlocations of rows matching the index condition, and then the upper plan node actually fetches those rows\nfrom the table itself. Fetching rows separately is much more expensive than reading them sequentially, but\nbecause not all the pages of the table have to be visited, this is still cheaper than a sequential scan.\n(The reason for using two plan levels is that the upper plan node sorts the row locations identified by the\nindex into physical order before reading them, to minimize the cost of separate fetches. The “bitmap”\nmentioned in the node "
+          },
+          {
+            "id": "s:indexes-partial:126-161",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 126,
+            "end": 161,
+            "excerpt": "A third possible use for partial indexes does not require the index to be used in queries at all. The idea\nhere is to create a unique index over a subset of a table, as in\n[Example 11.3](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX3\n\"Example 11.3. Setting up a Partial Unique Index\"). This enforces uniqueness among the rows that satisfy the\nindex predicate, without constraining those that do not.\n\n**Example 11.3. Setting up a Partial Unique Index**\n\nSuppose that we have a table describing test outcomes. We wish to ensure that there is only one “successful”\nentry for a given subject and target combination, but ther"
+          },
+          {
+            "id": "s:using-explain:724-748",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 724,
+            "end": 748,
+            "excerpt": "                                                          QUERY PLAN\n-------------------------------------------------------------------​------------------------------------------------------------\n Limit  (cost=0.29..14.33 rows=2 width=244) (actual time=0.051..0.071 rows=2 loops=1)\n   ->  Index Scan using tenk1_unique2 on tenk1  (cost=0.29..70.50 rows=10 width=244) (actual time=0.051..0.070 rows=2 loops=1)\n         Index Cond: (unique2 > 9000)\n         Filter: (unique1 < 100)\n         Rows Removed by Filter: 287\n Planning Time: 0.077 ms\n Execution Time: 0.086 ms\n```\n\nthe estimated cost and row count for the Index Scan node are shown as thoug"
+          },
+          {
+            "id": "s:indexes-index-only-scans:19-39",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 19,
+            "end": 39,
+            "excerpt": "1. The index type must support index-only scans. B-tree indexes always do. GiST and SP-GiST indexes support\nindex-only scans for some operator classes but not others. Other index types have no support. The underlying\nrequirement is that the index must physically store, or else be able to reconstruct, the original data value\nfor each index entry. As a counterexample, GIN indexes cannot support index-only scans because each index\nentry typically holds only part of the original data value.\n2. The query must reference only columns stored in the index. For example, given an index on columns `x` and\n`y` of a table that also has a column `z`, these "
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-unique:1-24",
+    "s:indexes-partial:126-161",
+    "s:indexes-ordering:26-44",
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-multicolumn:1-28",
+    "s:using-explain:135-165",
+    "s:using-explain:724-748"
+  ],
+  "context_ids": [
+    "s:indexes-unique:1-24",
+    "s:indexes-partial:126-161",
+    "s:using-explain:135-165",
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-ordering:26-44",
+    "s:indexes-multicolumn:1-28"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-unique:1-24",
+      "path": "docs/indexes/indexes-unique.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "По умолчанию NULL-значения в уникальном индексе не считаются равными, что позволяет хранить несколько NULL в столбце. Опция NULLS NOT DISTINCT изменяет это поведение, заставляя индекс считать NULL равными, тем самым запрещая дубликаты NULL.",
+    "source_ids": [
+      "s:indexes-unique:1-24"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 8194,
+  "raw_answer": "{\n  \"answer\": \"По умолчанию NULL-значения в уникальном индексе не считаются равными, что позволяет хранить несколько NULL в столбце. Опция NULLS NOT DISTINCT изменяет это поведение, заставляя индекс считать NULL равными, тем самым запрещая дубликаты NULL.\",\n  \"source_ids\": [\n    \"s:indexes-unique:1-24\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 3.757
+}

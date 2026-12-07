@@ -1,0 +1,68 @@
+{
+  "case": "Q06",
+  "question": "Имена сравнивают после приведения к нижнему регистру. Как заранее сохранить результат преобразования, чтобы ускорить такой поиск?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Имена сравнивают после приведения к нижнему регистру. Как заранее сохранить результат преобразования, чтобы ускорить такой поиск?"
+      },
+      "ids": [
+        "s:indexes-ordering:1-24",
+        "s:indexes-opclass:71-86",
+        "s:indexes-ordering:26-44",
+        "s:indexes-types:14-38",
+        "s:indexes-opclass:32-69"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-ordering:1-24",
+    "s:indexes-opclass:71-86",
+    "s:indexes-ordering:26-44",
+    "s:indexes-types:14-38",
+    "s:indexes-opclass:32-69"
+  ],
+  "context_ids": [
+    "s:indexes-ordering:1-24",
+    "s:indexes-opclass:71-86",
+    "s:indexes-ordering:26-44",
+    "s:indexes-types:14-38",
+    "s:indexes-opclass:32-69"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-types:14-38",
+      "path": "docs/indexes/indexes-types.md",
+      "start": 14,
+      "end": 38,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES-BTREE"
+      ]
+    },
+    {
+      "id": "s:indexes-opclass:32-69",
+      "path": "docs/indexes/indexes-opclass.md",
+      "start": 32,
+      "end": 69,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-opclass.html#INDEXES-OPCLASS"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "В предоставленных фрагментах отсутствует информация о сохранении результата преобразования регистра (например, через вычисляемые столбцы или функции) для ускорения поиска. Фрагменты упоминают использование B-tree индексов для ILIKE только в случае, если паттерн начинается с неалфавитных символов, и обсуждают операторные классы для pattern-matching, но не описывают механизм предварительного сохранения нижнего регистра.",
+    "source_ids": [
+      "s:indexes-types:14-38",
+      "s:indexes-opclass:32-69"
+    ],
+    "status": "insufficient_context"
+  },
+  "context_chars": 7374,
+  "raw_answer": "{\n  \"answer\": \"В предоставленных фрагментах отсутствует информация о сохранении результата преобразования регистра (например, через вычисляемые столбцы или функции) для ускорения поиска. Фрагменты упоминают использование B-tree индексов для ILIKE только в случае, если паттерн начинается с неалфавитных символов, и обсуждают операторные классы для pattern-matching, но не описывают механизм предварительного сохранения нижнего регистра.\",\n  \"source_ids\": [\n    \"s:indexes-types:14-38\",\n    \"s:indexes-opclass:32-69\"\n  ],\n  \"status\": \"insufficient_context\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.574
+}

@@ -1,0 +1,98 @@
+{
+  "case": "Q01",
+  "question": "Какой тип индекса создаёт CREATE INDEX без указания USING?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_fulltext",
+      "arguments": {
+        "query": "CREATE INDEX default index type btree"
+      },
+      "ids": [
+        "s:indexes-opclass:32-69",
+        "s:indexes-opclass:1-30",
+        "s:indexes-types:1-12",
+        "s:indexes-types:14-38",
+        "s:indexes-index-only-scans:58-94"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-opclass:32-69",
+            "path": "docs/indexes/indexes-opclass.md",
+            "start": 32,
+            "end": 69,
+            "excerpt": "Note that you should also create an index with the default operator class if you want queries involving\nordinary `<`, `<=`, `>`, or `>=` comparisons to use an index. Such queries cannot use the `xxx_pattern_ops`\noperator classes. (Ordinary equality comparisons can use these operator classes, however.) It is possible to\ncreate multiple indexes on the same column with different operator classes. If you do use the C locale, you\ndo not need the `xxx_pattern_ops` operator classes, because an index with the default operator class is\nusable for pattern-matching queries in the C locale.\n\nThe following query shows all defined operator classes:\n\n```\nSE"
+          },
+          {
+            "id": "s:indexes-opclass:1-30",
+            "path": "docs/indexes/indexes-opclass.md",
+            "start": 1,
+            "end": 30,
+            "excerpt": "## 11.10. Operator Classes and Operator Families {#INDEXES-OPCLASS}\n\nAn index definition can specify an *operator class* for each column of an index.\n\n```\nCREATE INDEX name ON table (column opclass [ ( opclass_options ) ] [sort options] [, ...]);\n```\n\nThe operator class identifies the operators to be used by the index for that column. For example, a B-tree\nindex on the type `int4` would use the `int4_ops` class; this operator class includes comparison functions\nfor values of type `int4`. In practice the default operator class for the column's data type is usually\nsufficient. The main reason for having operator classes is that for some data ty"
+          },
+          {
+            "id": "s:indexes-types:1-12",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 1,
+            "end": 12,
+            "excerpt": "## 11.2. Index Types {#INDEXES-TYPES}\n\nPostgreSQL provides several index types: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension\n[bloom](https://www.postgresql.org/docs/17/bloom.html \"F.6. bloom — bloom filter index access method\"). Each\nindex type uses a different algorithm that is best suited to different types of indexable clauses. By\ndefault, the [`CREATE INDEX`](https://www.postgresql.org/docs/17/sql-createindex.html \"CREATE INDEX\")\ncommand creates B-tree indexes, which fit the most common situations. The other index types are selected by\nwriting the keyword `USING` followed by the index type name. For example, to create a Hash "
+          },
+          {
+            "id": "s:indexes-types:14-38",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 14,
+            "end": 38,
+            "excerpt": "### 11.2.1. B-Tree {#INDEXES-TYPES-BTREE}\n\nB-trees can handle equality and range queries on data that can be sorted into some ordering. In particular,\nthe PostgreSQL query planner will consider using a B-tree index whenever an indexed column is involved in a\ncomparison using one of these operators:\n\n```\n<   <=   =   >=   >\n```\n\nConstructs equivalent to combinations of these operators, such as `BETWEEN` and `IN`, can also be\nimplemented with a B-tree index search. Also, an `IS NULL` or `IS NOT NULL` condition on an index column can\nbe used with a B-tree index.\n\nThe optimizer can also use a B-tree index for queries involving the pattern matchin"
+          },
+          {
+            "id": "s:indexes-index-only-scans:58-94",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 58,
+            "end": 94,
+            "excerpt": "In short, while an index-only scan is possible given the two fundamental requirements, it will be a win only\nif a significant fraction of the table's heap pages have their all-visible map bits set. But tables in which\na large fraction of the rows are unchanging are common enough to make this type of scan very useful in\npractice.\n\nTo make effective use of the index-only scan feature, you might choose to create a *covering index*, which\nis an index specifically designed to include the columns needed by a particular type of query that you run\nfrequently. Since queries typically need to retrieve more columns than just the ones they search on,\nPos"
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 3,
+  "retrieved_ids": [
+    "s:indexes-opclass:32-69",
+    "s:indexes-opclass:1-30",
+    "s:indexes-types:1-12",
+    "s:indexes-types:14-38",
+    "s:indexes-index-only-scans:58-94"
+  ],
+  "context_ids": [
+    "s:indexes-opclass:32-69",
+    "s:indexes-opclass:1-30",
+    "s:indexes-types:1-12",
+    "s:indexes-types:14-38",
+    "s:indexes-index-only-scans:58-94"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-types:1-12",
+      "path": "docs/indexes/indexes-types.md",
+      "start": 1,
+      "end": 12,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "B-tree",
+    "source_ids": [
+      "s:indexes-types:1-12"
+    ],
+    "status": "answered"
+  },
+  "stop": "model_finished",
+  "context_chars": 8001,
+  "raw_answer": "{\n  \"answer\": \"B-tree\",\n  \"source_ids\": [\n    \"s:indexes-types:1-12\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 2.281
+}

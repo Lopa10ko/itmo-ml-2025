@@ -1,0 +1,58 @@
+{
+  "case": "Q09",
+  "question": "Как запретить имена, различающиеся лишь регистром, и нужен ли отдельный обычный индекс на первичный ключ той же таблицы?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Как запретить имена, различающиеся лишь регистром, и нужен ли отдельный обычный индекс на первичный ключ той же таблицы?"
+      },
+      "ids": [
+        "s:indexes-index-only-scans:19-39",
+        "s:indexes-unique:1-24",
+        "s:indexes-opclass:32-69",
+        "s:indexes-multicolumn:30-51",
+        "s:indexes-index-only-scans:96-116"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-unique:1-24",
+    "s:indexes-opclass:32-69",
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-index-only-scans:96-116"
+  ],
+  "context_ids": [
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-unique:1-24",
+    "s:indexes-opclass:32-69",
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-index-only-scans:96-116"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-unique:1-24",
+      "path": "docs/indexes/indexes-unique.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "В предоставленных фрагментах отсутствует информация о том, как запретить имена, различающиеся лишь регистром (например, через параметры collation или уникальные индексы с игнорированием регистра). Однако во втором фрагменте указано, что PostgreSQL автоматически создает уникальный индекс при определении первичного ключа, и нет необходимости вручную создавать отдельный обычный индекс на первичный ключ той же таблицы, так как это лишь дублирует автоматически созданный индекс.",
+    "source_ids": [
+      "s:indexes-unique:1-24"
+    ],
+    "status": "partial"
+  },
+  "context_chars": 7687,
+  "raw_answer": "{\n  \"answer\": \"В предоставленных фрагментах отсутствует информация о том, как запретить имена, различающиеся лишь регистром (например, через параметры collation или уникальные индексы с игнорированием регистра). Однако во втором фрагменте указано, что PostgreSQL автоматически создает уникальный индекс при определении первичного ключа, и нет необходимости вручную создавать отдельный обычный индекс на первичный ключ той же таблицы, так как это лишь дублирует автоматически созданный индекс.\",\n  \"source_ids\": [\n    \"s:indexes-unique:1-24\"\n  ],\n  \"status\": \"partial\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.33
+}

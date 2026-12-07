@@ -1,0 +1,107 @@
+[
+  {
+    "id": "Q01",
+    "kind": "direct",
+    "question": "Какой тип индекса создаёт CREATE INDEX без указания USING?",
+    "expected": "B-tree используется по умолчанию.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES"
+    ]
+  },
+  {
+    "id": "Q02",
+    "kind": "direct",
+    "question": "Как PostgreSQL трактует NULL в уникальном индексе по умолчанию и с NULLS NOT DISTINCT?",
+    "expected": "По умолчанию несколько NULL допустимы. При NULLS NOT DISTINCT они считаются равными.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+    ]
+  },
+  {
+    "id": "Q03",
+    "kind": "direct",
+    "question": "Что происходит с запросом при EXPLAIN ANALYZE и что обозначает actual time?",
+    "expected": "Запрос действительно выполняется. actual time показывает фактическое время в миллисекундах.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE"
+    ]
+  },
+  {
+    "id": "Q04",
+    "kind": "paraphrase",
+    "question": "Когда можно вернуть значения прямо из индексной записи, вообще не читая соответствующую страницу таблицы?",
+    "expected": "Метод индекса возвращает значения, все нужные столбцы есть в индексе, для страницы установлен бит all-visible в карте видимости.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-index-only-scans.html#INDEXES-INDEX-ONLY-SCANS"
+    ]
+  },
+  {
+    "id": "Q05",
+    "kind": "paraphrase",
+    "question": "Есть указатель по трём полям. Какие ограничения слева позволят просмотреть меньшую часть B-дерева?",
+    "expected": "Равенства по ведущим столбцам и неравенство по первому столбцу без равенства ограничивают диапазон; условия правее могут отфильтровать записи без сокращения сканируемого диапазона.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-multicolumn.html#INDEXES-MULTICOLUMN"
+    ]
+  },
+  {
+    "id": "Q06",
+    "kind": "paraphrase",
+    "question": "Имена сравнивают после приведения к нижнему регистру. Как заранее сохранить результат преобразования, чтобы ускорить такой поиск?",
+    "expected": "Создать индекс на выражении lower(столбец); запрос по соответствующему выражению может его использовать.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-expressional.html#INDEXES-EXPRESSIONAL"
+    ]
+  },
+  {
+    "id": "Q07",
+    "kind": "multi",
+    "question": "Почему B-tree может ускорить ORDER BY … LIMIT и как по EXPLAIN проверить, что отдельная сортировка не понадобилась?",
+    "expected": "Подходящий порядок B-tree даёт первые n записей без сортировки всего результата. В плане упорядочивающий индексный проход и нет отдельного узла Sort.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-ordering.html#INDEXES-ORDERING",
+      "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-BASICS"
+    ]
+  },
+  {
+    "id": "Q08",
+    "kind": "multi",
+    "question": "Как PostgreSQL объединяет два индекса для условий с AND и какие узлы в примере EXPLAIN это показывают?",
+    "expected": "Объединяет битовые карты через AND, затем читает таблицу; в примере BitmapAnd над двумя Bitmap Index Scan под Bitmap Heap Scan.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-bitmap-scans.html#INDEXES-BITMAP-SCANS",
+      "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-BASICS"
+    ]
+  },
+  {
+    "id": "Q09",
+    "kind": "multi",
+    "question": "Как запретить имена, различающиеся лишь регистром, и нужен ли отдельный обычный индекс на первичный ключ той же таблицы?",
+    "expected": "UNIQUE на lower(имя) запрещает такие дубликаты. Для PRIMARY KEY система автоматически создаёт свой уникальный индекс, дублировать его не нужно.",
+    "sources": [
+      "https://www.postgresql.org/docs/17/indexes-expressional.html#INDEXES-EXPRESSIONAL",
+      "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+    ]
+  },
+  {
+    "id": "Q10",
+    "kind": "absent",
+    "question": "Сколько миллисекунд займёт мой запрос на моём сервере при 100 одновременных пользователях?",
+    "expected": "Нет запроса, данных, характеристик сервера и измерений при этой нагрузке.",
+    "sources": []
+  },
+  {
+    "id": "Q11",
+    "kind": "absent",
+    "question": "Сколько байт займёт будущий индекс таблицы заказов нашей компании сразу после завтрашней загрузки?",
+    "expected": "Нет состояния таблицы, объёма и состава будущей загрузки и измерений размера.",
+    "sources": []
+  },
+  {
+    "id": "Q12",
+    "kind": "absent",
+    "question": "Какой индекс чаще всего использовало наше production-приложение вчера с 12 до 13 часов?",
+    "expected": "Нет статистики и журналов конкретного приложения за указанный час.",
+    "sources": []
+  }
+]

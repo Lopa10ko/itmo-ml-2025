@@ -1,0 +1,81 @@
+{
+  "question": "Покажи, как устроено дерево корпуса: просмотри каталог docs/indexes, затем открой найденный там файл об индексах на выражениях и приведи из него SQL-пример с lower. Укажи источник.",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "list_dir",
+      "arguments": {
+        "path": "docs/indexes"
+      },
+      "ids": [],
+      "result": {
+        "path": "docs/indexes",
+        "entries": [
+          "indexes-bitmap-scans.md",
+          "indexes-collations.md",
+          "indexes-examine.md",
+          "indexes-expressional.md",
+          "indexes-index-only-scans.md",
+          "indexes-intro.md",
+          "indexes-multicolumn.md",
+          "indexes-opclass.md",
+          "indexes-ordering.md",
+          "indexes-partial.md",
+          "indexes-types.md",
+          "indexes-unique.md"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-expressional.md"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-expressional.md",
+        "start": 1,
+        "end": 30,
+        "ids": [
+          "s:indexes-expressional:1-37"
+        ],
+        "text": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare this index `UNIQUE`, it would prevent creation of rows whose `col1` values differ only\nin case, as well as rows whose `col1` values are actually identical. Thus, indexes on expressions can be\nused to enforce constraints that are not definable as simple unique constraints.\n\nAs another example, if one often does queries like:\n\n```\nSELECT * FROM people WHERE (first_name || ' ' || last_name) = 'John Smith';\n```\n\nthen it might be worth creating an index like this:\n"
+      }
+    }
+  ],
+  "llm_calls": 4,
+  "retrieved_ids": [
+    "s:indexes-expressional:1-37"
+  ],
+  "context_ids": [
+    "s:indexes-expressional:1-37"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-expressional:1-37",
+      "path": "docs/indexes/indexes-expressional.md",
+      "start": 1,
+      "end": 37,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-expressional.html#INDEXES-EXPRESSIONAL"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "В каталоге docs/indexes находится файл indexes-expressional.md. В нем приведен SQL-пример создания индекса на выражении с функцией lower: CREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));",
+    "source_ids": [
+      "s:indexes-expressional:1-37"
+    ],
+    "status": "answered"
+  },
+  "stop": "model_finished",
+  "context_chars": 1503,
+  "raw_answer": "{\n  \"answer\": \"В каталоге docs/indexes находится файл indexes-expressional.md. В нем приведен SQL-пример создания индекса на выражении с функцией lower: CREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\",\n  \"source_ids\": [\n    \"s:indexes-expressional:1-37\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 4.414
+}

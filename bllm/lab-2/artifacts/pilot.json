@@ -1,0 +1,132 @@
+{
+  "k": 5,
+  "encoder": "Xenova/multilingual-e5-small",
+  "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "selected": "structure",
+  "comparison": {
+    "fixed": {
+      "chunks": 88,
+      "trials": [
+        {
+          "question": "Какой индекс умеет искать элементы внутри массива?",
+          "ids": [
+            "f:indexes-types:109-129",
+            "f:indexes-types:25-42",
+            "f:indexes-expressional:35-45",
+            "f:indexes-intro:1-27",
+            "f:indexes-types:66-86"
+          ],
+          "first_relevant": 1
+        },
+        {
+          "question": "Может ли один индекс ускорить сравнения текста с двумя различными правилами сортировки?",
+          "ids": [
+            "f:indexes-expressional:35-45",
+            "f:using-explain:181-208",
+            "f:indexes-multicolumn:32-44",
+            "f:indexes-collations:1-34",
+            "f:indexes-partial:193-206"
+          ],
+          "first_relevant": 4
+        },
+        {
+          "question": "Почему порядок физических блоков важен при выборе BRIN?",
+          "ids": [
+            "f:indexes-types:131-146",
+            "f:indexes-multicolumn:45-61",
+            "f:indexes-examine:33-44",
+            "f:indexes-types:109-129",
+            "f:indexes-examine:17-31"
+          ],
+          "first_relevant": 1
+        },
+        {
+          "question": "Какую операцию сравнения поддерживает хеш-индекс?",
+          "ids": [
+            "f:indexes-expressional:35-45",
+            "f:using-explain:374-397",
+            "f:using-explain:334-356",
+            "f:using-explain:509-526",
+            "f:using-explain:357-373"
+          ],
+          "first_relevant": null
+        },
+        {
+          "question": "В каких единицах показано фактическое время узла в EXPLAIN ANALYZE?",
+          "ids": [
+            "f:using-explain:398-423",
+            "f:using-explain:448-472",
+            "f:indexes-examine:1-16",
+            "f:using-explain:492-508",
+            "f:using-explain:685-697"
+          ],
+          "first_relevant": 4
+        }
+      ],
+      "hits": 4,
+      "mrr": 0.5
+    },
+    "structure": {
+      "chunks": 70,
+      "trials": [
+        {
+          "question": "Какой индекс умеет искать элементы внутри массива?",
+          "ids": [
+            "s:indexes-types:40-48",
+            "s:indexes-intro:1-40",
+            "s:indexes-types:14-38",
+            "s:indexes-types:106-127",
+            "s:using-explain:435-468"
+          ],
+          "first_relevant": 4
+        },
+        {
+          "question": "Может ли один индекс ускорить сравнения текста с двумя различными правилами сортировки?",
+          "ids": [
+            "s:indexes-ordering:26-44",
+            "s:indexes-expressional:39-45",
+            "s:indexes-multicolumn:53-67",
+            "s:indexes-types:14-38",
+            "s:indexes-collations:1-34"
+          ],
+          "first_relevant": 5
+        },
+        {
+          "question": "Почему порядок физических блоков важен при выборе BRIN?",
+          "ids": [
+            "s:indexes-types:129-146",
+            "s:indexes-multicolumn:53-67",
+            "s:using-explain:47-68",
+            "s:indexes-examine:33-52",
+            "s:indexes-ordering:1-24"
+          ],
+          "first_relevant": 1
+        },
+        {
+          "question": "Какую операцию сравнения поддерживает хеш-индекс?",
+          "ids": [
+            "s:indexes-types:40-48",
+            "s:indexes-expressional:39-45",
+            "s:indexes-types:129-146",
+            "s:using-explain:365-395",
+            "s:indexes-index-only-scans:1-17"
+          ],
+          "first_relevant": 1
+        },
+        {
+          "question": "В каких единицах показано фактическое время узла в EXPLAIN ANALYZE?",
+          "ids": [
+            "s:indexes-examine:1-14",
+            "s:using-explain:685-697",
+            "s:using-explain:470-499",
+            "s:using-explain:397-433",
+            "s:using-explain:501-514"
+          ],
+          "first_relevant": 3
+        }
+      ],
+      "hits": 5,
+      "mrr": 0.5566666666666666
+    }
+  }
+}

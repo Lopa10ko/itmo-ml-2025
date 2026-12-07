@@ -1,0 +1,15 @@
+!/data/
+!/data/**
+.env
+.env.*
+!/.env.example
+.agents/
+.specify/
+/specs/
+/SPECIFICATION.md
+.venv/
+__pycache__/
+.pytest_cache/
+models/
+*.part
+artifacts/**/.lock

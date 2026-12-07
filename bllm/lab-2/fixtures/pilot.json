@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Какой индекс умеет искать элементы внутри массива?",
+    "source": "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES-GIN",
+    "needle": "separate entry for each component value"
+  },
+  {
+    "question": "Может ли один индекс ускорить сравнения текста с двумя различными правилами сортировки?",
+    "source": "https://www.postgresql.org/docs/17/indexes-collations.html#INDEXES-COLLATIONS",
+    "needle": "only one collation per index column"
+  },
+  {
+    "question": "Почему порядок физических блоков важен при выборе BRIN?",
+    "source": "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES-BRIN",
+    "needle": "well-correlated with the physical order"
+  },
+  {
+    "question": "Какую операцию сравнения поддерживает хеш-индекс?",
+    "source": "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES-HASH",
+    "needle": "only handle simple equality comparisons"
+  },
+  {
+    "question": "В каких единицах показано фактическое время узла в EXPLAIN ANALYZE?",
+    "source": "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE",
+    "needle": "milliseconds of real time"
+  }
+]

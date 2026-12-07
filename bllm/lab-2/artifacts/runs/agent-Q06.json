@@ -1,0 +1,221 @@
+{
+  "case": "Q06",
+  "question": "Имена сравнивают после приведения к нижнему регистру. Как заранее сохранить результат преобразования, чтобы ускорить такой поиск?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "store lowercased column value to speed up case-insensitive search"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37",
+        "s:using-explain:135-165",
+        "s:indexes-index-only-scans:96-116",
+        "s:indexes-ordering:26-44",
+        "s:using-explain:470-499"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          },
+          {
+            "id": "s:using-explain:135-165",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 135,
+            "end": 165,
+            "excerpt": "Here the planner has decided to use a two-step plan: the child plan node visits an index to find the\nlocations of rows matching the index condition, and then the upper plan node actually fetches those rows\nfrom the table itself. Fetching rows separately is much more expensive than reading them sequentially, but\nbecause not all the pages of the table have to be visited, this is still cheaper than a sequential scan.\n(The reason for using two plan levels is that the upper plan node sorts the row locations identified by the\nindex into physical order before reading them, to minimize the cost of separate fetches. The “bitmap”\nmentioned in the node "
+          },
+          {
+            "id": "s:indexes-index-only-scans:96-116",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 96,
+            "end": 116,
+            "excerpt": "It's wise to be conservative about adding non-key payload columns to an index, especially wide columns. If\nan index tuple exceeds the maximum size allowed for the index type, data insertion will fail. In any case,\nnon-key columns duplicate data from the index's table and bloat the size of the index, thus potentially\nslowing searches. And remember that there is little point in including payload columns in an index unless\nthe table changes slowly enough that an index-only scan is likely to not need to access the heap. If the\nheap tuple must be visited anyway, it costs nothing more to get the column's value from there. Other\nrestrictions are tha"
+          },
+          {
+            "id": "s:indexes-ordering:26-44",
+            "path": "docs/indexes/indexes-ordering.md",
+            "start": 26,
+            "end": 44,
+            "excerpt": "```\nCREATE INDEX test2_info_nulls_low ON test2 (info NULLS FIRST);\nCREATE INDEX test3_desc_index ON test3 (id DESC NULLS LAST);\n```\n\nAn index stored in ascending order with nulls first can satisfy either `ORDER BY x ASC NULLS FIRST` or\n`ORDER BY x DESC NULLS LAST` depending on which direction it is scanned in.\n\nYou might wonder why bother providing all four options, when two options together with the possibility of\nbackward scan would cover all the variants of `ORDER BY`. In single-column indexes the options are indeed\nredundant, but in multicolumn indexes they can be useful. Consider a two-column index on `(x, y)`: this can\nsatisfy `ORDER BY"
+          },
+          {
+            "id": "s:using-explain:470-499",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 470,
+            "end": 499,
+            "excerpt": "### 14.1.2. `EXPLAIN ANALYZE` {#USING-EXPLAIN-ANALYZE}\n\nIt is possible to check the accuracy of the planner's estimates by using `EXPLAIN`'s `ANALYZE` option. With\nthis option, `EXPLAIN` actually executes the query, and then displays the true row counts and true run time\naccumulated within each plan node, along with the same estimates that a plain `EXPLAIN` shows. For example,\nwe might get a result like this:\n\n```\nEXPLAIN ANALYZE SELECT *\nFROM tenk1 t1, tenk2 t2\nWHERE t1.unique1 < 10 AND t1.unique2 = t2.unique2;\n\n                                                           QUERY PLAN\n-------------------------------------------------------------"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-expressional.md",
+        "start": 1,
+        "end": 80
+      },
+      "ids": [
+        "s:indexes-expressional:1-37"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-expressional.md",
+        "start": 1,
+        "end": 30,
+        "ids": [
+          "s:indexes-expressional:1-37"
+        ],
+        "text": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare this index `UNIQUE`, it would prevent creation of rows whose `col1` values differ only\nin case, as well as rows whose `col1` values are actually identical. Thus, indexes on expressions can be\nused to enforce constraints that are not definable as simple unique constraints.\n\nAs another example, if one often does queries like:\n\n```\nSELECT * FROM people WHERE (first_name || ' ' || last_name) = 'John Smith';\n```\n\nthen it might be worth creating an index like this:\n"
+      }
+    },
+    {
+      "step": 3,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "generated column"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 4,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "GENERATED ALWAYS AS"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 5,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "generated column stored expression"
+      },
+      "ids": [
+        "s:indexes-expressional:1-37",
+        "s:indexes-index-only-scans:96-116",
+        "s:indexes-multicolumn:1-28",
+        "s:indexes-types:129-146",
+        "s:indexes-types:1-12"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          },
+          {
+            "id": "s:indexes-index-only-scans:96-116",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 96,
+            "end": 116,
+            "excerpt": "It's wise to be conservative about adding non-key payload columns to an index, especially wide columns. If\nan index tuple exceeds the maximum size allowed for the index type, data insertion will fail. In any case,\nnon-key columns duplicate data from the index's table and bloat the size of the index, thus potentially\nslowing searches. And remember that there is little point in including payload columns in an index unless\nthe table changes slowly enough that an index-only scan is likely to not need to access the heap. If the\nheap tuple must be visited anyway, it costs nothing more to get the column's value from there. Other\nrestrictions are tha"
+          },
+          {
+            "id": "s:indexes-multicolumn:1-28",
+            "path": "docs/indexes/indexes-multicolumn.md",
+            "start": 1,
+            "end": 28,
+            "excerpt": "## 11.3. Multicolumn Indexes {#INDEXES-MULTICOLUMN}\n\nAn index can be defined on more than one column of a table. For example, if you have a table of this form:\n\n```\nCREATE TABLE test2 (\n  major int,\n  minor int,\n  name varchar\n);\n```\n\n(say, you keep your `/dev` directory in a database...) and you frequently issue queries like:\n\n```\nSELECT name FROM test2 WHERE major = constant AND minor = constant;\n```\n\nthen it might be appropriate to define an index on the columns `major` and `minor` together, e.g.:\n\n```\nCREATE INDEX test2_mm_idx ON test2 (major, minor);\n```\n\nCurrently, only the B-tree, GiST, GIN, and BRIN index types support multiple-key-co"
+          },
+          {
+            "id": "s:indexes-types:129-146",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 129,
+            "end": 146,
+            "excerpt": "### 11.2.6. BRIN {#INDEXES-TYPES-BRIN}\n\nBRIN indexes (a shorthand for Block Range INdexes) store summaries about the values stored in consecutive\nphysical block ranges of a table. Thus, they are most effective for columns whose values are well-correlated\nwith the physical order of the table rows. Like GiST, SP-GiST and GIN, BRIN can support many different\nindexing strategies, and the particular operators with which a BRIN index can be used vary depending on the\nindexing strategy. For data types that have a linear sort order, the indexed data corresponds to the minimum\nand maximum values of the values in the column for each block range. This s"
+          },
+          {
+            "id": "s:indexes-types:1-12",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 1,
+            "end": 12,
+            "excerpt": "## 11.2. Index Types {#INDEXES-TYPES}\n\nPostgreSQL provides several index types: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension\n[bloom](https://www.postgresql.org/docs/17/bloom.html \"F.6. bloom — bloom filter index access method\"). Each\nindex type uses a different algorithm that is best suited to different types of indexable clauses. By\ndefault, the [`CREATE INDEX`](https://www.postgresql.org/docs/17/sql-createindex.html \"CREATE INDEX\")\ncommand creates B-tree indexes, which fit the most common situations. The other index types are selected by\nwriting the keyword `USING` followed by the index type name. For example, to create a Hash "
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "generated"
+      },
+      "ids": [
+        "s:indexes-index-only-scans:148-167"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "line": 167,
+            "text": "allow index-only scans to be generated, but older versions will not.",
+            "ids": [
+              "s:indexes-index-only-scans:148-167"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-expressional:1-37",
+    "s:using-explain:135-165",
+    "s:indexes-index-only-scans:96-116",
+    "s:indexes-ordering:26-44",
+    "s:using-explain:470-499",
+    "s:indexes-multicolumn:1-28",
+    "s:indexes-types:129-146",
+    "s:indexes-types:1-12",
+    "s:indexes-index-only-scans:148-167"
+  ],
+  "context_ids": [
+    "s:indexes-expressional:1-37",
+    "s:indexes-index-only-scans:148-167",
+    "s:indexes-index-only-scans:96-116",
+    "s:using-explain:135-165",
+    "s:indexes-multicolumn:1-28",
+    "s:indexes-ordering:26-44"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-expressional:1-37",
+      "path": "docs/indexes/indexes-expressional.md",
+      "start": 1,
+      "end": 37,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-expressional.html#INDEXES-EXPRESSIONAL"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "Создайте индекс на выражение, используя функцию lower() в определении индекса. Например: CREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));. Это позволит запросу с условием WHERE lower(col1) = 'value' использовать этот индекс для быстрого поиска.",
+    "source_ids": [
+      "s:indexes-expressional:1-37"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 8253,
+  "raw_answer": "{\n  \"answer\": \"Создайте индекс на выражение, используя функцию lower() в определении индекса. Например: CREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));. Это позволит запросу с условием WHERE lower(col1) = 'value' использовать этот индекс для быстрого поиска.\",\n  \"source_ids\": [\n    \"s:indexes-expressional:1-37\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 4.035
+}

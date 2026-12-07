@@ -1,0 +1,58 @@
+{
+  "case": "Q01",
+  "question": "Какой тип индекса создаёт CREATE INDEX без указания USING?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Какой тип индекса создаёт CREATE INDEX без указания USING?"
+      },
+      "ids": [
+        "s:indexes-types:1-12",
+        "s:indexes-partial:126-161",
+        "s:indexes-expressional:1-37",
+        "s:indexes-ordering:26-44",
+        "s:indexes-types:14-38"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-types:1-12",
+    "s:indexes-partial:126-161",
+    "s:indexes-expressional:1-37",
+    "s:indexes-ordering:26-44",
+    "s:indexes-types:14-38"
+  ],
+  "context_ids": [
+    "s:indexes-types:1-12",
+    "s:indexes-partial:126-161",
+    "s:indexes-expressional:1-37",
+    "s:indexes-ordering:26-44",
+    "s:indexes-types:14-38"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-types:1-12",
+      "path": "docs/indexes/indexes-types.md",
+      "start": 1,
+      "end": 12,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-types.html#INDEXES-TYPES"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "B-tree",
+    "source_ids": [
+      "s:indexes-types:1-12"
+    ],
+    "status": "answered"
+  },
+  "context_chars": 6891,
+  "raw_answer": "{\n  \"answer\": \"B-tree\",\n  \"source_ids\": [\n    \"s:indexes-types:1-12\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 0.607
+}

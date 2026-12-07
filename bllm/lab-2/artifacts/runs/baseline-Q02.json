@@ -1,0 +1,58 @@
+{
+  "case": "Q02",
+  "question": "Как PostgreSQL трактует NULL в уникальном индексе по умолчанию и с NULLS NOT DISTINCT?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Как PostgreSQL трактует NULL в уникальном индексе по умолчанию и с NULLS NOT DISTINCT?"
+      },
+      "ids": [
+        "s:indexes-unique:1-24",
+        "s:indexes-partial:126-161",
+        "s:indexes-partial:110-124",
+        "s:indexes-index-only-scans:96-116",
+        "s:indexes-index-only-scans:118-146"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-unique:1-24",
+    "s:indexes-partial:126-161",
+    "s:indexes-partial:110-124",
+    "s:indexes-index-only-scans:96-116",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "context_ids": [
+    "s:indexes-unique:1-24",
+    "s:indexes-partial:126-161",
+    "s:indexes-partial:110-124",
+    "s:indexes-index-only-scans:96-116",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-unique:1-24",
+      "path": "docs/indexes/indexes-unique.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-unique.html#INDEXES-UNIQUE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "По умолчанию значения NULL в уникальном индексе не считаются равными, что позволяет хранить несколько NULL в столбце. Опция NULLS NOT DISTINCT изменяет это поведение, заставляя индекс считать NULL равными, тем самым запрещая дублирование NULL.",
+    "source_ids": [
+      "s:indexes-unique:1-24"
+    ],
+    "status": "answered"
+  },
+  "context_chars": 7966,
+  "raw_answer": "{\n  \"answer\": \"По умолчанию значения NULL в уникальном индексе не считаются равными, что позволяет хранить несколько NULL в столбце. Опция NULLS NOT DISTINCT изменяет это поведение, заставляя индекс считать NULL равными, тем самым запрещая дублирование NULL.\",\n  \"source_ids\": [\n    \"s:indexes-unique:1-24\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 0.965
+}

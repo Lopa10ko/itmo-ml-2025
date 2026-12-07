@@ -1,0 +1,300 @@
+{
+  "case": "Q08",
+  "question": "Как PostgreSQL объединяет два индекса для условий с AND и какие узлы в примере EXPLAIN это показывают?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "PostgreSQL combining two indexes for AND conditions bitmap index scan"
+      },
+      "ids": [
+        "s:indexes-bitmap-scans:1-14",
+        "s:indexes-index-only-scans:1-17",
+        "s:indexes-bitmap-scans:16-23",
+        "s:using-explain:365-395",
+        "s:indexes-multicolumn:53-67"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-bitmap-scans:1-14",
+            "path": "docs/indexes/indexes-bitmap-scans.md",
+            "start": 1,
+            "end": 14,
+            "excerpt": "## 11.5. Combining Multiple Indexes {#INDEXES-BITMAP-SCANS}\n\nA single index scan can only use query clauses that use the index's columns with operators of its operator\nclass and are joined with `AND`. For example, given an index on `(a, b)` a query condition like `WHERE a = 5\nAND b = 6` could use the index, but a query like `WHERE a = 5 OR b = 6` could not directly use the index.\n\nFortunately, PostgreSQL has the ability to combine multiple indexes (including multiple uses of the same\nindex) to handle cases that cannot be implemented by single index scans. The system can form `AND` and `OR`\nconditions across several index scans. For example, a"
+          },
+          {
+            "id": "s:indexes-index-only-scans:1-17",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 1,
+            "end": 17,
+            "excerpt": "## 11.9. Index-Only Scans and Covering Indexes {#INDEXES-INDEX-ONLY-SCANS}\n\nAll indexes in PostgreSQL are *secondary* indexes, meaning that each index is stored separately from the\ntable's main data area (which is called the table's *heap* in PostgreSQL terminology). This means that in an\nordinary index scan, each row retrieval requires fetching data from both the index and the heap.\nFurthermore, while the index entries that match a given indexable `WHERE` condition are usually close\ntogether in the index, the table rows they reference might be anywhere in the heap. The heap-access portion\nof an index scan thus involves a lot of random access"
+          },
+          {
+            "id": "s:indexes-bitmap-scans:16-23",
+            "path": "docs/indexes/indexes-bitmap-scans.md",
+            "start": 16,
+            "end": 23,
+            "excerpt": "To combine multiple indexes, the system scans each needed index and prepares a *bitmap* in memory giving the\nlocations of table rows that are reported as matching that index's conditions. The bitmaps are then ANDed\nand ORed together as needed by the query. Finally, the actual table rows are visited and returned. The table\nrows are visited in physical order, because that is how the bitmap is laid out; this means that any ordering\nof the original indexes is lost, and so a separate sort step will be needed if the query has an `ORDER BY`\nclause. For this reason, and because each additional index scan adds extra time, the planner will sometimes\nch"
+          },
+          {
+            "id": "s:using-explain:365-395",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 365,
+            "end": 395,
+            "excerpt": "Merge join requires its input data to be sorted on the join keys. In this example each input is sorted by\nusing an index scan to visit the rows in the correct order; but a sequential scan and sort could also be\nused. (Sequential-scan-and-sort frequently beats an index scan for sorting many rows, because of the\nnonsequential disk access required by the index scan.)\n\nOne way to look at variant plans is to force the planner to disregard whatever strategy it thought was the\ncheapest, using the enable/disable flags described in\n[Section 19.7.1](https://www.postgresql.org/docs/17/runtime-config-query.html#RUNTIME-CONFIG-QUERY-ENABLE\n\"19.7.1. Planne"
+          },
+          {
+            "id": "s:indexes-multicolumn:53-67",
+            "path": "docs/indexes/indexes-multicolumn.md",
+            "start": 53,
+            "end": 67,
+            "excerpt": "A multicolumn BRIN index can be used with query conditions that involve any subset of the index's columns.\nLike GIN and unlike B-tree or GiST, index search effectiveness is the same regardless of which index\ncolumn(s) the query conditions use. The only reason to have multiple BRIN indexes instead of one multicolumn\nBRIN index on a single table is to have a different `pages_per_range` storage parameter.\n\nOf course, each column must be used with operators appropriate to the index type; clauses that involve other\noperators will not be considered.\n\nMulticolumn indexes should be used sparingly. In most situations, an index on a single column is su"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-bitmap-scans.md"
+      },
+      "ids": [
+        "s:indexes-bitmap-scans:1-14",
+        "s:indexes-bitmap-scans:16-23",
+        "s:indexes-bitmap-scans:25-40"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-bitmap-scans.md",
+        "start": 1,
+        "end": 30,
+        "ids": [
+          "s:indexes-bitmap-scans:1-14",
+          "s:indexes-bitmap-scans:16-23",
+          "s:indexes-bitmap-scans:25-40"
+        ],
+        "text": "## 11.5. Combining Multiple Indexes {#INDEXES-BITMAP-SCANS}\n\nA single index scan can only use query clauses that use the index's columns with operators of its operator\nclass and are joined with `AND`. For example, given an index on `(a, b)` a query condition like `WHERE a = 5\nAND b = 6` could use the index, but a query like `WHERE a = 5 OR b = 6` could not directly use the index.\n\nFortunately, PostgreSQL has the ability to combine multiple indexes (including multiple uses of the same\nindex) to handle cases that cannot be implemented by single index scans. The system can form `AND` and `OR`\nconditions across several index scans. For example, a query like `WHERE x = 42 OR x = 47 OR x = 53 OR x =\n99` could be broken down into four separate scans of an index on `x`, each scan using one of the query\nclauses. The results of these scans are then ORed together to produce the result. Another example is that if\nwe have separate indexes on `x` and `y`, one possible implementation of a query like `WHERE x = 5 AND y = 6`\nis to use each index with the appropriate query clause and then AND together the index results to identify\nthe result rows.\n\nTo combine multiple indexes, the system scans each needed index and prepares a *bitmap* in memory giving the\nlocations of table rows that are reported as matching that index's conditions. The bitmaps are then ANDed\nand ORed together as needed by the query. Finally, the actual table rows are visited and returned. The table\nrows are visited in physical order, because that is how the bitmap is laid out; this means that any ordering\nof the original indexes is lost, and so a separate sort step will be needed if the query has an `ORDER BY`\nclause. For this reason, and because each additional index scan adds extra time, the planner will sometimes\nchoose to use a simple index scan even though additional indexes are available that could have been used as\nwell.\n\nIn all but the simplest applications, there are various combinations of indexes that might be useful, and\nthe database developer must make trade-offs to decide which indexes to provide. Sometimes multicolumn\nindexes are best, but sometimes it's better to create separate indexes and rely on the index-combination\nfeature. For example, if your workload includes a mix of queries that sometimes involve only column `x`,\nsometimes only column `y`, and sometimes both columns, you might choose to create two separate indexes on\n`x` and `y`, relying on index combination to process the queries that use both columns. You could also"
+      }
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-bitmap-scans.md",
+        "start": 25,
+        "end": 40
+      },
+      "ids": [
+        "s:indexes-bitmap-scans:25-40"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-bitmap-scans.md",
+        "start": 25,
+        "end": 40,
+        "ids": [
+          "s:indexes-bitmap-scans:25-40"
+        ],
+        "text": "In all but the simplest applications, there are various combinations of indexes that might be useful, and\nthe database developer must make trade-offs to decide which indexes to provide. Sometimes multicolumn\nindexes are best, but sometimes it's better to create separate indexes and rely on the index-combination\nfeature. For example, if your workload includes a mix of queries that sometimes involve only column `x`,\nsometimes only column `y`, and sometimes both columns, you might choose to create two separate indexes on\n`x` and `y`, relying on index combination to process the queries that use both columns. You could also\ncreate a multicolumn index on `(x, y)`. This index would typically be more efficient than index combination\nfor queries involving both columns, but as discussed in\n[Section 11.3](https://www.postgresql.org/docs/17/indexes-multicolumn.html \"11.3. Multicolumn Indexes\"), it\nwould be almost useless for queries involving only `y`, so it should not be the only index. A combination of\nthe multicolumn index and a separate index on `y` would serve reasonably well. For queries involving only\n`x`, the multicolumn index could be used, though it would be larger and hence slower than an index on `x`\nalone. The last alternative is to create all three indexes, but this is probably only reasonable if the\ntable is searched much more often than it is updated and all three types of query are common. If one of the\ntypes of query is much less common than the others, you'd probably settle for creating just the two indexes\nthat best match the common types."
+      }
+    },
+    {
+      "step": 4,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "Bitmap Index Scan"
+      },
+      "ids": [
+        "s:using-explain:19-45",
+        "s:using-explain:109-133",
+        "s:using-explain:135-165",
+        "s:using-explain:199-234",
+        "s:using-explain:236-271",
+        "s:using-explain:295-324",
+        "s:using-explain:326-363"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 23,
+            "text": "methods: sequential scans, index scans, and bitmap index scans. There are also non-table row sources, such",
+            "ids": [
+              "s:using-explain:19-45"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 131,
+            "text": "   ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)",
+            "ids": [
+              "s:using-explain:109-133"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 153,
+            "text": "   ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)",
+            "ids": [
+              "s:using-explain:135-165"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 224,
+            "text": "         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)",
+            "ids": [
+              "s:using-explain:199-234"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 226,
+            "text": "         ->  Bitmap Index Scan on tenk1_unique2  (cost=0.00..19.78 rows=999 width=0)",
+            "ids": [
+              "s:using-explain:199-234"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 267,
+            "text": "         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..4.36 rows=10 width=0)",
+            "ids": [
+              "s:using-explain:236-271"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 301,
+            "text": "         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..4.36 rows=10 width=0)",
+            "ids": [
+              "s:using-explain:295-324"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 339,
+            "text": "               ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)",
+            "ids": [
+              "s:using-explain:326-363"
+            ]
+          }
+        ],
+        "limit_reached": true
+      }
+    },
+    {
+      "step": 5,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 199,
+        "end": 234
+      },
+      "ids": [
+        "s:using-explain:199-234"
+      ],
+      "result": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 199,
+        "end": 228,
+        "ids": [
+          "s:using-explain:199-234"
+        ],
+        "text": "                                              QUERY PLAN\n-------------------------------------------------------------------​-----------------------------\n Limit  (cost=19.35..39.49 rows=100 width=244)\n   ->  Incremental Sort  (cost=19.35..2033.39 rows=10000 width=244)\n         Sort Key: hundred, ten\n         Presorted Key: hundred\n         ->  Index Scan using tenk1_hundred on tenk1  (cost=0.29..1574.20 rows=10000 width=244)\n```\n\nCompared to regular sorts, sorting incrementally allows returning tuples before the entire result set has\nbeen sorted, which particularly enables optimizations with `LIMIT` queries. It may also reduce memory usage\nand the likelihood of spilling sorts to disk, but it comes at the cost of the increased overhead of\nsplitting the result set into multiple sorting batches.\n\nIf there are separate indexes on several of the columns referenced in `WHERE`, the planner might choose to\nuse an AND or OR combination of the indexes:\n\n```\nEXPLAIN SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\n\n                                     QUERY PLAN\n-------------------------------------------------------------------​------------------\n Bitmap Heap Scan on tenk1  (cost=25.07..60.11 rows=10 width=244)\n   Recheck Cond: ((unique1 < 100) AND (unique2 > 9000))\n   ->  BitmapAnd  (cost=25.07..25.07 rows=10 width=0)\n         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)\n               Index Cond: (unique1 < 100)\n         ->  Bitmap Index Scan on tenk1_unique2  (cost=0.00..19.78 rows=999 width=0)\n               Index Cond: (unique2 > 9000)\n```"
+      }
+    },
+    {
+      "step": 6,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "BitmapOr"
+      },
+      "ids": [
+        "s:using-explain:750-757"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 750,
+            "text": "BitmapAnd and BitmapOr nodes always report their actual row counts as zero, due to implementation",
+            "ids": [
+              "s:using-explain:750-757"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-bitmap-scans:1-14",
+    "s:indexes-index-only-scans:1-17",
+    "s:indexes-bitmap-scans:16-23",
+    "s:using-explain:365-395",
+    "s:indexes-multicolumn:53-67",
+    "s:indexes-bitmap-scans:25-40",
+    "s:using-explain:19-45",
+    "s:using-explain:109-133",
+    "s:using-explain:135-165",
+    "s:using-explain:199-234",
+    "s:using-explain:236-271",
+    "s:using-explain:295-324",
+    "s:using-explain:326-363",
+    "s:using-explain:750-757"
+  ],
+  "context_ids": [
+    "s:indexes-bitmap-scans:1-14",
+    "s:indexes-bitmap-scans:25-40",
+    "s:using-explain:199-234",
+    "s:using-explain:19-45",
+    "s:using-explain:750-757",
+    "s:indexes-bitmap-scans:16-23"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-bitmap-scans:1-14",
+      "path": "docs/indexes/indexes-bitmap-scans.md",
+      "start": 1,
+      "end": 14,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-bitmap-scans.html#INDEXES-BITMAP-SCANS"
+      ]
+    },
+    {
+      "id": "s:indexes-bitmap-scans:16-23",
+      "path": "docs/indexes/indexes-bitmap-scans.md",
+      "start": 16,
+      "end": 23,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-bitmap-scans.html#INDEXES-BITMAP-SCANS"
+      ]
+    },
+    {
+      "id": "s:using-explain:199-234",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 199,
+      "end": 234,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-BASICS"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "PostgreSQL объединяет два индекса для условий с AND, сканируя каждый индекс и создавая в памяти битовые карты (bitmap) с позициями строк, соответствующих условиям. Затем эти битовые карты объединяются с помощью операции AND. В примере EXPLAIN это показано узлами BitmapAnd (который объединяет результаты) и двумя дочерними узлами Bitmap Index Scan (по одному для каждого индекса), а также родительским узлом Bitmap Heap Scan, который извлекает строки из таблицы.",
+    "source_ids": [
+      "s:indexes-bitmap-scans:1-14",
+      "s:indexes-bitmap-scans:16-23",
+      "s:using-explain:199-234"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 8128,
+  "raw_answer": "{\n  \"answer\": \"PostgreSQL объединяет два индекса для условий с AND, сканируя каждый индекс и создавая в памяти битовые карты (bitmap) с позициями строк, соответствующих условиям. Затем эти битовые карты объединяются с помощью операции AND. В примере EXPLAIN это показано узлами BitmapAnd (который объединяет результаты) и двумя дочерними узлами Bitmap Index Scan (по одному для каждого индекса), а также родительским узлом Bitmap Heap Scan, который извлекает строки из таблицы.\",\n  \"source_ids\": [\n    \"s:indexes-bitmap-scans:1-14\",\n    \"s:indexes-bitmap-scans:16-23\",\n    \"s:using-explain:199-234\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 5.004
+}

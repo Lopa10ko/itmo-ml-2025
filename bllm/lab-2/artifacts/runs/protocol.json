@@ -1,0 +1,50 @@
+{
+  "started_at": "2026-11-25T15:57:24.129224+00:00",
+  "settings": {
+    "model": "qwen3.8-27b",
+    "encoder": "Xenova/multilingual-e5-small",
+    "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+    "k": 5,
+    "context_chars": 9000,
+    "max_steps": 6,
+    "max_calls": 8,
+    "temperature": 0,
+    "thinking": false,
+    "tool_outputs": {
+      "search": 5,
+      "grep": 8,
+      "list_dir": 30,
+      "read_lines": 30,
+      "read_chars": 4000
+    },
+    "sha256": {
+      "uv.lock": "1171963d4b39648ddd33a2b2c4b5560be6393a2ec65e342b1184d5151ee506bc",
+      "fixtures/questions.json": "f667578b7a9607373f691101ba163e071d77b421ac1d664816f50533cd920d4c",
+      "data/sources.json": "eb8d7524d655783a34059db827404d0237b17c72bb6667fccaa6d5fad724fe11",
+      "artifacts/pilot.json": "2187d4374c1fac80ce9ec7397ecbe312c0e715a17ad60e17d5159d91cff85aab",
+      "data/indexes/fixed.json": "3487624231b80e15accaff11822925e42408d1f88bddee0d07e8c1f998d7a13f",
+      "data/indexes/fixed.npy": "df12c3dc35787d4c3bbd438533a9ed14f26bdbb979d790d745b40a99bf8aa84c",
+      "data/indexes/fulltext.sqlite": "d1e694d7cb3e0196fe6ceb39a3319f305489945c860997f932faed7919e37402",
+      "data/indexes/selected.json": "42177c22ebadb7f3dc4a75db87bbb88ab539291f01c0da2f5a7426be9fb523ea",
+      "data/indexes/structure.json": "c9ef5788d1ce1903d5541ca2acfc7ac0479c209ad1c2cb55b27ae7c38098aa19",
+      "data/indexes/structure.npy": "edf84d6e414d71fcce48f64a0047da95c40b7fe563499f2c75dac4244f1f49e8",
+      "data/corpus/docs/indexes/indexes-bitmap-scans.md": "7a2fbfc81aa86adaf118f51abe64f2c35fd9395dbf149feb1619519f7910cba7",
+      "data/corpus/docs/indexes/indexes-collations.md": "5108486f94aace9b1aea69bf6065b635b0b2233da4f4f18258f7b0b93a466f07",
+      "data/corpus/docs/indexes/indexes-examine.md": "69e6b3e3b11454936e39d7e08afdbae605be3893359a9d48c0aeece333a8ccc9",
+      "data/corpus/docs/indexes/indexes-expressional.md": "76e458fdbaad74c781ee9a666668f55b9a1e2cb5b67c2b87484d5779748aced7",
+      "data/corpus/docs/indexes/indexes-index-only-scans.md": "2c23a1d02e088623b1072a1d32236263bb5758bb50f644cded9dd6a27af7b156",
+      "data/corpus/docs/indexes/indexes-intro.md": "8081e35a110d06207a4e86cf49a4947b2f3085dff85dbf88f0ad8b6c1e6f8888",
+      "data/corpus/docs/indexes/indexes-multicolumn.md": "e40972e6b40b2e4aced889164b4b78bc31cb11f43d62b1b24e7ff69817be2567",
+      "data/corpus/docs/indexes/indexes-opclass.md": "6fac4a03b81a5d75b21a5a9d677a60f54aa1849d3e3cbce4e6a05ea71a599a4e",
+      "data/corpus/docs/indexes/indexes-ordering.md": "28691b7886c404368a821956ad1dc02509375422b589cdeb019707fe55e064a9",
+      "data/corpus/docs/indexes/indexes-partial.md": "a2890bba8ed08b6442a740d5c3adcccfef5057ff77df70195c4f2020434a2f73",
+      "data/corpus/docs/indexes/indexes-types.md": "4c0a9b5cbdb14853f7fc9c2d70e40e14715e665045e40ba1e7381527e75f5987",
+      "data/corpus/docs/indexes/indexes-unique.md": "8a50ad929339dfd482bf4193d43c4fcc8d2843de4388f57d35e8f15595f6aa13",
+      "data/corpus/docs/query-plans/using-explain.md": "47b5f84cdb477ab57710dc03fddca893d35c48c7c3906ec7657a09d321e5a3ed",
+      "rag/corpus.py": "622b3c635cea77a3d9c70225903d01b1d9ef252699ee0051b8489ae8260b5620",
+      "rag/search.py": "7c5b6c0427ae82cbfbc1d7254aa2fefa30d651ee29f7d3fbb2a8dac641384bef",
+      "rag/tools.py": "cccd1fd255cad8eab4ea11ca3e2f4c1b77a161f5f1559e9ea8bd33321285e412",
+      "rag/assistant.py": "1beb50601f515ff140d2cf58ff894ad29fe9775762c62266bbda9f7848f3cd9f"
+    }
+  }
+}

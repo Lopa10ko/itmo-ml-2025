@@ -1,0 +1,58 @@
+{
+  "case": "Q05",
+  "question": "Есть указатель по трём полям. Какие ограничения слева позволят просмотреть меньшую часть B-дерева?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Есть указатель по трём полям. Какие ограничения слева позволят просмотреть меньшую часть B-дерева?"
+      },
+      "ids": [
+        "s:indexes-multicolumn:30-51",
+        "s:indexes-types:14-38",
+        "s:indexes-multicolumn:53-67",
+        "s:indexes-types:82-104",
+        "s:indexes-index-only-scans:118-146"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-types:14-38",
+    "s:indexes-multicolumn:53-67",
+    "s:indexes-types:82-104",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "context_ids": [
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-types:14-38",
+    "s:indexes-multicolumn:53-67",
+    "s:indexes-types:82-104",
+    "s:indexes-index-only-scans:118-146"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-multicolumn:30-51",
+      "path": "docs/indexes/indexes-multicolumn.md",
+      "start": 30,
+      "end": 51,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-multicolumn.html#INDEXES-MULTICOLUMN"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "Равенство по ведущим (левосторонним) столбцам, а также любое неравенство по первому столбцу, для которого не задано условие равенства.",
+    "source_ids": [
+      "s:indexes-multicolumn:30-51"
+    ],
+    "status": "answered"
+  },
+  "context_chars": 8001,
+  "raw_answer": "{\n  \"answer\": \"Равенство по ведущим (левосторонним) столбцам, а также любое неравенство по первому столбцу, для которого не задано условие равенства.\",\n  \"source_ids\": [\n    \"s:indexes-multicolumn:30-51\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 0.869
+}

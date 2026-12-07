@@ -1,0 +1,259 @@
+{
+  "case": "Q03",
+  "question": "Что происходит с запросом при EXPLAIN ANALYZE и что обозначает actual time?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "EXPLAIN ANALYZE actual time meaning"
+      },
+      "ids": [
+        "s:using-explain:685-697",
+        "s:using-explain:470-499",
+        "s:using-explain:699-722",
+        "s:using-explain:397-433",
+        "s:using-explain:1-17"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:using-explain:685-697",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 685,
+            "end": 697,
+            "excerpt": "The `Execution time` shown by `EXPLAIN ANALYZE` includes executor start-up and shut-down time, as well as\nthe time to run any triggers that are fired, but it does not include parsing, rewriting, or planning time.\nTime spent executing `BEFORE` triggers, if any, is included in the time for the related Insert, Update, or\nDelete node; but time spent executing `AFTER` triggers is not counted there because `AFTER` triggers are\nfired after completion of the whole plan. The total time spent in each trigger (either `BEFORE` or `AFTER`)\nis also shown separately. Note that deferred constraint triggers will not be executed until end of\ntransaction and ar"
+          },
+          {
+            "id": "s:using-explain:470-499",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 470,
+            "end": 499,
+            "excerpt": "### 14.1.2. `EXPLAIN ANALYZE` {#USING-EXPLAIN-ANALYZE}\n\nIt is possible to check the accuracy of the planner's estimates by using `EXPLAIN`'s `ANALYZE` option. With\nthis option, `EXPLAIN` actually executes the query, and then displays the true row counts and true run time\naccumulated within each plan node, along with the same estimates that a plain `EXPLAIN` shows. For example,\nwe might get a result like this:\n\n```\nEXPLAIN ANALYZE SELECT *\nFROM tenk1 t1, tenk2 t2\nWHERE t1.unique1 < 10 AND t1.unique2 = t2.unique2;\n\n                                                           QUERY PLAN\n-------------------------------------------------------------"
+          },
+          {
+            "id": "s:using-explain:699-722",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 699,
+            "end": 722,
+            "excerpt": "### 14.1.3. Caveats {#USING-EXPLAIN-CAVEATS}\n\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal\nexecution of the same query. First, since no output rows are delivered to the client, network transmission\ncosts are not included. I/O conversion costs are not included either unless `SERIALIZE` is specified.\nSecond, the measurement overhead added by `EXPLAIN ANALYZE` can be significant, especially on machines with\nslow `gettimeofday()` operating-system calls. You can use the\n[pg_test_timing](https://www.postgresql.org/docs/17/pgtesttiming.html \"pg_test_timing\") tool to measure the\noverhead of t"
+          },
+          {
+            "id": "s:using-explain:397-433",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 397,
+            "end": 433,
+            "excerpt": "which shows that the planner thinks that hash join would be nearly 50% more expensive than merge join for\nthis case. Of course, the next question is whether it's right about that. We can investigate that using\n`EXPLAIN ANALYZE`, as discussed\n[below](https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE \"14.1.2. EXPLAIN\nANALYZE\").\n\nSome query plans involve *subplans*, which arise from sub-`SELECT`s in the original query. Such queries can\nsometimes be transformed into ordinary join plans, but when they cannot be, we get plans like:\n\n```\nEXPLAIN VERBOSE SELECT unique1\nFROM tenk1 t\nWHERE t.ten < ALL (SELECT o.ten FROM onek o"
+          },
+          {
+            "id": "s:using-explain:1-17",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 1,
+            "end": 17,
+            "excerpt": "## 14.1. Using `EXPLAIN` {#USING-EXPLAIN}\n\nPostgreSQL devises a *query plan* for each query it receives. Choosing the right plan to match the query\nstructure and the properties of the data is absolutely critical for good performance, so the system includes\na complex *planner* that tries to choose good plans. You can use the\n[`EXPLAIN`](https://www.postgresql.org/docs/17/sql-explain.html \"EXPLAIN\") command to see what query plan\nthe planner creates for any query. Plan-reading is an art that requires some experience to master, but this\nsection attempts to cover the basics.\n\nExamples in this section are drawn from the regression test database af"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 470,
+        "end": 560
+      },
+      "ids": [
+        "s:using-explain:470-499"
+      ],
+      "result": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 470,
+        "end": 499,
+        "ids": [
+          "s:using-explain:470-499"
+        ],
+        "text": "### 14.1.2. `EXPLAIN ANALYZE` {#USING-EXPLAIN-ANALYZE}\n\nIt is possible to check the accuracy of the planner's estimates by using `EXPLAIN`'s `ANALYZE` option. With\nthis option, `EXPLAIN` actually executes the query, and then displays the true row counts and true run time\naccumulated within each plan node, along with the same estimates that a plain `EXPLAIN` shows. For example,\nwe might get a result like this:\n\n```\nEXPLAIN ANALYZE SELECT *\nFROM tenk1 t1, tenk2 t2\nWHERE t1.unique1 < 10 AND t1.unique2 = t2.unique2;\n\n                                                           QUERY PLAN\n-------------------------------------------------------------------​--------------------------------------------------------------\n Nested Loop  (cost=4.65..118.50 rows=10 width=488) (actual time=0.017..0.051 rows=10 loops=1)\n   ->  Bitmap Heap Scan on tenk1 t1  (cost=4.36..39.38 rows=10 width=244) (actual time=0.009..0.017 rows=10 loops=1)\n         Recheck Cond: (unique1 < 10)\n         Heap Blocks: exact=10\n         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..4.36 rows=10 width=0) (actual time=0.004..0.004 rows=10 loops=1)\n               Index Cond: (unique1 < 10)\n   ->  Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..7.90 rows=1 width=244) (actual time=0.003..0.003 rows=1 loops=10)\n         Index Cond: (unique2 = t1.unique2)\n Planning Time: 0.485 ms\n Execution Time: 0.073 ms\n```\n\nNote that the “actual time” values are in milliseconds of real time, whereas the `cost` estimates are\nexpressed in arbitrary units; so they are unlikely to match up. The thing that's usually most important to\nlook for is whether the estimated row counts are reasonably close to reality. In this example the estimates\nwere all dead-on, but that's quite unusual in practice."
+      }
+    },
+    {
+      "step": 3,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "actual time"
+      },
+      "ids": [
+        "s:using-explain:470-499",
+        "s:using-explain:501-514",
+        "s:using-explain:516-543"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 484,
+            "text": " Nested Loop  (cost=4.65..118.50 rows=10 width=488) (actual time=0.017..0.051 rows=10 loops=1)",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 485,
+            "text": "   ->  Bitmap Heap Scan on tenk1 t1  (cost=4.36..39.38 rows=10 width=244) (actual time=0.009..0.017 rows=10 loops=1)",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 488,
+            "text": "         ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..4.36 rows=10 width=0) (actual time=0.004..0.004 rows=10 loops=1)",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 490,
+            "text": "   ->  Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..7.90 rows=1 width=244) (actual time=0.003..0.003 rows=1 loops=10)",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 496,
+            "text": "Note that the “actual time” values are in milliseconds of real time, whereas the `cost` estimates are",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 503,
+            "text": "value reports the total number of executions of the node, and the actual time and rows values shown are",
+            "ids": [
+              "s:using-explain:501-514"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 518,
+            "text": " Sort  (cost=713.05..713.30 rows=100 width=488) (actual time=2.995..3.002 rows=100 loops=1)",
+            "ids": [
+              "s:using-explain:516-543"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 521,
+            "text": "   ->  Hash Join  (cost=226.23..709.73 rows=100 width=488) (actual time=0.515..2.920 rows=100 loops=1)",
+            "ids": [
+              "s:using-explain:516-543"
+            ]
+          }
+        ],
+        "limit_reached": true
+      }
+    },
+    {
+      "step": 4,
+      "tool": "read_file",
+      "arguments": {
+        "end": 545,
+        "path": "docs/query-plans/using-explain.md",
+        "start": 500
+      },
+      "ids": [
+        "s:using-explain:501-514",
+        "s:using-explain:516-543"
+      ],
+      "result": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 500,
+        "end": 529,
+        "ids": [
+          "s:using-explain:501-514",
+          "s:using-explain:516-543"
+        ],
+        "text": "\nIn some query plans, it is possible for a subplan node to be executed more than once. For example, the inner\nindex scan will be executed once per outer row in the above nested-loop plan. In such cases, the `loops`\nvalue reports the total number of executions of the node, and the actual time and rows values shown are\naverages per-execution. This is done to make the numbers comparable with the way that the cost estimates are\nshown. Multiply by the `loops` value to get the total time actually spent in the node. In the above example,\nwe spent a total of 0.030 milliseconds executing the index scans on `tenk2`.\n\nIn some cases `EXPLAIN ANALYZE` shows additional execution statistics beyond the plan node execution times\nand row counts. For example, Sort and Hash nodes provide extra information:\n\n```\nEXPLAIN ANALYZE SELECT *\nFROM tenk1 t1, tenk2 t2\nWHERE t1.unique1 < 100 AND t1.unique2 = t2.unique2 ORDER BY t1.fivethous;\n\n                                                                 QUERY PLAN\n-------------------------------------------------------------------​-------------------------------------------------------------------​------\n Sort  (cost=713.05..713.30 rows=100 width=488) (actual time=2.995..3.002 rows=100 loops=1)\n   Sort Key: t1.fivethous\n   Sort Method: quicksort  Memory: 74kB\n   ->  Hash Join  (cost=226.23..709.73 rows=100 width=488) (actual time=0.515..2.920 rows=100 loops=1)\n         Hash Cond: (t2.unique2 = t1.unique2)\n         ->  Seq Scan on tenk2 t2  (cost=0.00..445.00 rows=10000 width=244) (actual time=0.026..1.790 rows=10000 loops=1)\n         ->  Hash  (cost=224.98..224.98 rows=100 width=244) (actual time=0.476..0.477 rows=100 loops=1)\n               Buckets: 1024  Batches: 1  Memory Usage: 35kB\n               ->  Bitmap Heap Scan on tenk1 t1  (cost=5.06..224.98 rows=100 width=244) (actual time=0.030..0.450 rows=100 loops=1)\n                     Recheck Cond: (unique1 < 100)\n                     Heap Blocks: exact=90\n                     ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0) (actual time=0.013..0.013 rows=100 loops=1)"
+      }
+    },
+    {
+      "step": 5,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "first row",
+        "directory": "docs/query-plans"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 6,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "actual time=",
+        "directory": "docs/sql"
+      },
+      "ids": [],
+      "result": {
+        "error": "Directory not found"
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:using-explain:685-697",
+    "s:using-explain:470-499",
+    "s:using-explain:699-722",
+    "s:using-explain:397-433",
+    "s:using-explain:1-17",
+    "s:using-explain:501-514",
+    "s:using-explain:516-543"
+  ],
+  "context_ids": [
+    "s:using-explain:470-499",
+    "s:using-explain:501-514",
+    "s:using-explain:685-697",
+    "s:using-explain:516-543",
+    "s:using-explain:699-722"
+  ],
+  "citations": [
+    {
+      "id": "s:using-explain:470-499",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 470,
+      "end": 499,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE"
+      ]
+    },
+    {
+      "id": "s:using-explain:501-514",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 501,
+      "end": 514,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-ANALYZE"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "При использовании EXPLAIN ANALYZE запрос фактически выполняется, после чего отображаются фактические количества строк и время выполнения, накопленное в каждом узле плана, наряду с оценками планировщика. Значение actual time измеряется в миллисекундах реального времени. Если узел плана выполняется несколько раз (loops > 1), отображаемые значения actual time и rows являются средними за одно выполнение; для получения общего времени необходимо умножить значение на количество циклов (loops).",
+    "source_ids": [
+      "s:using-explain:470-499",
+      "s:using-explain:501-514"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 7730,
+  "raw_answer": "{\n  \"answer\": \"При использовании EXPLAIN ANALYZE запрос фактически выполняется, после чего отображаются фактические количества строк и время выполнения, накопленное в каждом узле плана, наряду с оценками планировщика. Значение actual time измеряется в миллисекундах реального времени. Если узел плана выполняется несколько раз (loops > 1), отображаемые значения actual time и rows являются средними за одно выполнение; для получения общего времени необходимо умножить значение на количество циклов (loops).\",\n  \"source_ids\": [\n    \"s:using-explain:470-499\",\n    \"s:using-explain:501-514\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 4.914
+}

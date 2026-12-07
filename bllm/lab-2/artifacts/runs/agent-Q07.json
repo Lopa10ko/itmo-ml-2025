@@ -1,0 +1,288 @@
+{
+  "case": "Q07",
+  "question": "Почему B-tree может ускорить ORDER BY … LIMIT и как по EXPLAIN проверить, что отдельная сортировка не понадобилась?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "B-tree index ORDER BY LIMIT avoid sort"
+      },
+      "ids": [
+        "s:indexes-types:14-38",
+        "s:indexes-ordering:1-24",
+        "s:indexes-multicolumn:30-51",
+        "s:indexes-types:1-12",
+        "s:using-explain:199-234"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-types:14-38",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 14,
+            "end": 38,
+            "excerpt": "### 11.2.1. B-Tree {#INDEXES-TYPES-BTREE}\n\nB-trees can handle equality and range queries on data that can be sorted into some ordering. In particular,\nthe PostgreSQL query planner will consider using a B-tree index whenever an indexed column is involved in a\ncomparison using one of these operators:\n\n```\n<   <=   =   >=   >\n```\n\nConstructs equivalent to combinations of these operators, such as `BETWEEN` and `IN`, can also be\nimplemented with a B-tree index search. Also, an `IS NULL` or `IS NOT NULL` condition on an index column can\nbe used with a B-tree index.\n\nThe optimizer can also use a B-tree index for queries involving the pattern matchin"
+          },
+          {
+            "id": "s:indexes-ordering:1-24",
+            "path": "docs/indexes/indexes-ordering.md",
+            "start": 1,
+            "end": 24,
+            "excerpt": "## 11.4. Indexes and `ORDER BY` {#INDEXES-ORDERING}\n\nIn addition to simply finding the rows to be returned by a query, an index may be able to deliver them in a\nspecific sorted order. This allows a query's `ORDER BY` specification to be honored without a separate\nsorting step. Of the index types currently supported by PostgreSQL, only B-tree can produce sorted output —\nthe other index types return matching rows in an unspecified, implementation-dependent order.\n\nThe planner will consider satisfying an `ORDER BY` specification either by scanning an available index that\nmatches the specification, or by scanning the table in physical order and d"
+          },
+          {
+            "id": "s:indexes-multicolumn:30-51",
+            "path": "docs/indexes/indexes-multicolumn.md",
+            "start": 30,
+            "end": 51,
+            "excerpt": "A multicolumn B-tree index can be used with query conditions that involve any subset of the index's columns,\nbut the index is most efficient when there are constraints on the leading (leftmost) columns. The exact rule\nis that equality constraints on leading columns, plus any inequality constraints on the first column that\ndoes not have an equality constraint, will be used to limit the portion of the index that is scanned.\nConstraints on columns to the right of these columns are checked in the index, so they save visits to the\ntable proper, but they do not reduce the portion of the index that has to be scanned. For example, given an\nindex on `"
+          },
+          {
+            "id": "s:indexes-types:1-12",
+            "path": "docs/indexes/indexes-types.md",
+            "start": 1,
+            "end": 12,
+            "excerpt": "## 11.2. Index Types {#INDEXES-TYPES}\n\nPostgreSQL provides several index types: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension\n[bloom](https://www.postgresql.org/docs/17/bloom.html \"F.6. bloom — bloom filter index access method\"). Each\nindex type uses a different algorithm that is best suited to different types of indexable clauses. By\ndefault, the [`CREATE INDEX`](https://www.postgresql.org/docs/17/sql-createindex.html \"CREATE INDEX\")\ncommand creates B-tree indexes, which fit the most common situations. The other index types are selected by\nwriting the keyword `USING` followed by the index type name. For example, to create a Hash "
+          },
+          {
+            "id": "s:using-explain:199-234",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 199,
+            "end": 234,
+            "excerpt": "                                              QUERY PLAN\n-------------------------------------------------------------------​-----------------------------\n Limit  (cost=19.35..39.49 rows=100 width=244)\n   ->  Incremental Sort  (cost=19.35..2033.39 rows=10000 width=244)\n         Sort Key: hundred, ten\n         Presorted Key: hundred\n         ->  Index Scan using tenk1_hundred on tenk1  (cost=0.29..1574.20 rows=10000 width=244)\n```\n\nCompared to regular sorts, sorting incrementally allows returning tuples before the entire result set has\nbeen sorted, which particularly enables optimizations with `LIMIT` queries. It may also reduce memory usage\na"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-ordering.md"
+      },
+      "ids": [
+        "s:indexes-ordering:1-24",
+        "s:indexes-ordering:26-44"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-ordering.md",
+        "start": 1,
+        "end": 30,
+        "ids": [
+          "s:indexes-ordering:1-24",
+          "s:indexes-ordering:26-44"
+        ],
+        "text": "## 11.4. Indexes and `ORDER BY` {#INDEXES-ORDERING}\n\nIn addition to simply finding the rows to be returned by a query, an index may be able to deliver them in a\nspecific sorted order. This allows a query's `ORDER BY` specification to be honored without a separate\nsorting step. Of the index types currently supported by PostgreSQL, only B-tree can produce sorted output —\nthe other index types return matching rows in an unspecified, implementation-dependent order.\n\nThe planner will consider satisfying an `ORDER BY` specification either by scanning an available index that\nmatches the specification, or by scanning the table in physical order and doing an explicit sort. For a\nquery that requires scanning a large fraction of the table, an explicit sort is likely to be faster than\nusing an index because it requires less disk I/O due to following a sequential access pattern. Indexes are\nmore useful when only a few rows need be fetched. An important special case is `ORDER BY` in combination\nwith `LIMIT` *`n`*: an explicit sort will have to process all the data to identify the first *`n`* rows, but\nif there is an index matching the `ORDER BY`, the first *`n`* rows can be retrieved directly, without\nscanning the remainder at all.\n\nBy default, B-tree indexes store their entries in ascending order with nulls last (table TID is treated as a\ntiebreaker column among otherwise equal entries). This means that a forward scan of an index on column `x`\nproduces output satisfying `ORDER BY x` (or more verbosely, `ORDER BY x ASC NULLS LAST`). The index can also\nbe scanned backward, producing output satisfying `ORDER BY x DESC` (or more verbosely, `ORDER BY x DESC\nNULLS FIRST`, since `NULLS FIRST` is the default for `ORDER BY DESC`).\n\nYou can adjust the ordering of a B-tree index by including the options `ASC`, `DESC`, `NULLS FIRST`, and/or\n`NULLS LAST` when creating the index; for example:\n\n```\nCREATE INDEX test2_info_nulls_low ON test2 (info NULLS FIRST);\nCREATE INDEX test3_desc_index ON test3 (id DESC NULLS LAST);\n```\n"
+      }
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/indexes/indexes-ordering.md",
+        "start": 26,
+        "end": 44
+      },
+      "ids": [
+        "s:indexes-ordering:26-44"
+      ],
+      "result": {
+        "path": "docs/indexes/indexes-ordering.md",
+        "start": 26,
+        "end": 44,
+        "ids": [
+          "s:indexes-ordering:26-44"
+        ],
+        "text": "```\nCREATE INDEX test2_info_nulls_low ON test2 (info NULLS FIRST);\nCREATE INDEX test3_desc_index ON test3 (id DESC NULLS LAST);\n```\n\nAn index stored in ascending order with nulls first can satisfy either `ORDER BY x ASC NULLS FIRST` or\n`ORDER BY x DESC NULLS LAST` depending on which direction it is scanned in.\n\nYou might wonder why bother providing all four options, when two options together with the possibility of\nbackward scan would cover all the variants of `ORDER BY`. In single-column indexes the options are indeed\nredundant, but in multicolumn indexes they can be useful. Consider a two-column index on `(x, y)`: this can\nsatisfy `ORDER BY x, y` if we scan forward, or `ORDER BY x DESC, y DESC` if we scan backward. But it might\nbe that the application frequently needs to use `ORDER BY x ASC, y DESC`. There is no way to get that\nordering from a plain index, but it is possible if the index is defined as `(x ASC, y DESC)` or `(x DESC, y\nASC)`.\n\nObviously, indexes with non-default sort orderings are a fairly specialized feature, but sometimes they can\nproduce tremendous speedups for certain queries. Whether it's worth maintaining such an index depends on how\noften you use queries that require a special sort ordering."
+      }
+    },
+    {
+      "step": 4,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "Index Scan using",
+        "directory": "docs/query-plans"
+      },
+      "ids": [
+        "s:using-explain:167-197",
+        "s:using-explain:199-234",
+        "s:using-explain:236-271",
+        "s:using-explain:295-324",
+        "s:using-explain:326-363",
+        "s:using-explain:470-499"
+      ],
+      "result": {
+        "hits": [
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 169,
+            "text": " Index Scan using tenk1_unique1 on tenk1  (cost=0.29..8.30 rows=1 width=244)",
+            "ids": [
+              "s:using-explain:167-197"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 205,
+            "text": "         ->  Index Scan using tenk1_hundred on tenk1  (cost=0.29..1574.20 rows=10000 width=244)",
+            "ids": [
+              "s:using-explain:199-234"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 242,
+            "text": "   ->  Index Scan using tenk1_unique2 on tenk1  (cost=0.29..70.27 rows=10 width=244)",
+            "ids": [
+              "s:using-explain:236-271"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 269,
+            "text": "   ->  Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..7.90 rows=1 width=244)",
+            "ids": [
+              "s:using-explain:236-271"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 304,
+            "text": "         ->  Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..8.46 rows=10 width=244)",
+            "ids": [
+              "s:using-explain:295-324"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 360,
+            "text": "   ->  Index Scan using tenk1_unique2 on tenk1 t1  (cost=0.29..643.28 rows=100 width=244)",
+            "ids": [
+              "s:using-explain:326-363"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 362,
+            "text": "   ->  Index Scan using onek_unique2 on onek t2  (cost=0.28..166.28 rows=1000 width=244)",
+            "ids": [
+              "s:using-explain:326-363"
+            ]
+          },
+          {
+            "path": "docs/query-plans/using-explain.md",
+            "line": 490,
+            "text": "   ->  Index Scan using tenk2_unique2 on tenk2 t2  (cost=0.29..7.90 rows=1 width=244) (actual time=0.003..0.003 rows=1 loops=10)",
+            "ids": [
+              "s:using-explain:470-499"
+            ]
+          }
+        ],
+        "limit_reached": true
+      }
+    },
+    {
+      "step": 5,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 160,
+        "end": 200
+      },
+      "ids": [
+        "s:using-explain:135-165",
+        "s:using-explain:167-197"
+      ],
+      "result": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 160,
+        "end": 189,
+        "ids": [
+          "s:using-explain:135-165",
+          "s:using-explain:167-197"
+        ],
+        "text": "retrieved using the index. Thus the cost has actually gone up slightly to reflect this extra checking.\n\nIn some cases the planner will prefer a “simple” index scan plan:\n\n```\nEXPLAIN SELECT * FROM tenk1 WHERE unique1 = 42;\n\n                                 QUERY PLAN\n-------------------------------------------------------------------​----------\n Index Scan using tenk1_unique1 on tenk1  (cost=0.29..8.30 rows=1 width=244)\n   Index Cond: (unique1 = 42)\n```\n\nIn this type of plan the table rows are fetched in index order, which makes them even more expensive to\nread, but there are so few that the extra cost of sorting the row locations is not worth it. You'll most\noften see this plan type for queries that fetch just a single row. It's also often used for queries that\nhave an `ORDER BY` condition that matches the index order, because then no extra sorting step is needed to\nsatisfy the `ORDER BY`. In this example, adding `ORDER BY unique1` would use the same plan because the index\nalready implicitly provides the requested ordering.\n\nThe planner may implement an `ORDER BY` clause in several ways. The above example shows that such an\nordering clause may be implemented implicitly. The planner may also add an explicit `Sort` step:\n\n```\nEXPLAIN SELECT * FROM tenk1 ORDER BY unique1;\n\n                            QUERY PLAN\n-------------------------------------------------------------------\n Sort  (cost=1109.39..1134.39 rows=10000 width=244)\n   Sort Key: unique1"
+      }
+    },
+    {
+      "step": 6,
+      "tool": "read_file",
+      "arguments": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 189,
+        "end": 235
+      },
+      "ids": [
+        "s:using-explain:167-197",
+        "s:using-explain:199-234"
+      ],
+      "result": {
+        "path": "docs/query-plans/using-explain.md",
+        "start": 189,
+        "end": 218,
+        "ids": [
+          "s:using-explain:167-197",
+          "s:using-explain:199-234"
+        ],
+        "text": "   Sort Key: unique1\n   ->  Seq Scan on tenk1  (cost=0.00..445.00 rows=10000 width=244)\n```\n\nIf a part of the plan guarantees an ordering on a prefix of the required sort keys, then the planner may\ninstead decide to use an `Incremental Sort` step:\n\n```\nEXPLAIN SELECT * FROM tenk1 ORDER BY hundred, ten LIMIT 100;\n\n                                              QUERY PLAN\n-------------------------------------------------------------------​-----------------------------\n Limit  (cost=19.35..39.49 rows=100 width=244)\n   ->  Incremental Sort  (cost=19.35..2033.39 rows=10000 width=244)\n         Sort Key: hundred, ten\n         Presorted Key: hundred\n         ->  Index Scan using tenk1_hundred on tenk1  (cost=0.29..1574.20 rows=10000 width=244)\n```\n\nCompared to regular sorts, sorting incrementally allows returning tuples before the entire result set has\nbeen sorted, which particularly enables optimizations with `LIMIT` queries. It may also reduce memory usage\nand the likelihood of spilling sorts to disk, but it comes at the cost of the increased overhead of\nsplitting the result set into multiple sorting batches.\n\nIf there are separate indexes on several of the columns referenced in `WHERE`, the planner might choose to\nuse an AND or OR combination of the indexes:\n\n```\nEXPLAIN SELECT * FROM tenk1 WHERE unique1 < 100 AND unique2 > 9000;\n"
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-types:14-38",
+    "s:indexes-ordering:1-24",
+    "s:indexes-multicolumn:30-51",
+    "s:indexes-types:1-12",
+    "s:using-explain:199-234",
+    "s:indexes-ordering:26-44",
+    "s:using-explain:167-197",
+    "s:using-explain:236-271",
+    "s:using-explain:295-324",
+    "s:using-explain:326-363",
+    "s:using-explain:470-499",
+    "s:using-explain:135-165"
+  ],
+  "context_ids": [
+    "s:using-explain:167-197",
+    "s:indexes-ordering:1-24",
+    "s:indexes-ordering:26-44",
+    "s:using-explain:199-234",
+    "s:indexes-types:14-38"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-ordering:1-24",
+      "path": "docs/indexes/indexes-ordering.md",
+      "start": 1,
+      "end": 24,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-ordering.html#INDEXES-ORDERING"
+      ]
+    },
+    {
+      "id": "s:using-explain:167-197",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 167,
+      "end": 197,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-BASICS"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "B-tree ускоряет ORDER BY ... LIMIT, потому что позволяет получить первые n строк напрямую из индекса в нужном порядке, не сканируя и не сортируя остальные данные (в отличие от явной сортировки, которая должна обработать весь набор данных). Чтобы проверить по EXPLAIN, что отдельная сортировка не понадобилась, нужно убедиться, что в плане отсутствует узел Sort (или Incremental Sort), а вместо него используется Index Scan, который неявно обеспечивает требуемый порядок.",
+    "source_ids": [
+      "s:indexes-ordering:1-24",
+      "s:using-explain:167-197"
+    ],
+    "status": "answered"
+  },
+  "stop": "step_limit",
+  "context_chars": 8358,
+  "raw_answer": "{\n  \"answer\": \"B-tree ускоряет ORDER BY ... LIMIT, потому что позволяет получить первые n строк напрямую из индекса в нужном порядке, не сканируя и не сортируя остальные данные (в отличие от явной сортировки, которая должна обработать весь набор данных). Чтобы проверить по EXPLAIN, что отдельная сортировка не понадобилась, нужно убедиться, что в плане отсутствует узел Sort (или Incremental Sort), а вместо него используется Index Scan, который неявно обеспечивает требуемый порядок.\",\n  \"source_ids\": [\n    \"s:indexes-ordering:1-24\",\n    \"s:using-explain:167-197\"\n  ],\n  \"status\": \"answered\"\n}",
+  "validation": "valid",
+  "seconds": 5.5
+}

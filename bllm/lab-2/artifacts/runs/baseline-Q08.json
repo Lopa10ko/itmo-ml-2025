@@ -1,0 +1,68 @@
+{
+  "case": "Q08",
+  "question": "Как PostgreSQL объединяет два индекса для условий с AND и какие узлы в примере EXPLAIN это показывают?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Как PostgreSQL объединяет два индекса для условий с AND и какие узлы в примере EXPLAIN это показывают?"
+      },
+      "ids": [
+        "s:indexes-examine:1-14",
+        "s:indexes-partial:110-124",
+        "s:using-explain:1-17",
+        "s:indexes-bitmap-scans:1-14",
+        "s:using-explain:365-395"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-examine:1-14",
+    "s:indexes-partial:110-124",
+    "s:using-explain:1-17",
+    "s:indexes-bitmap-scans:1-14",
+    "s:using-explain:365-395"
+  ],
+  "context_ids": [
+    "s:indexes-examine:1-14",
+    "s:indexes-partial:110-124",
+    "s:using-explain:1-17",
+    "s:indexes-bitmap-scans:1-14",
+    "s:using-explain:365-395"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-bitmap-scans:1-14",
+      "path": "docs/indexes/indexes-bitmap-scans.md",
+      "start": 1,
+      "end": 14,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-bitmap-scans.html#INDEXES-BITMAP-SCANS"
+      ]
+    },
+    {
+      "id": "s:using-explain:365-395",
+      "path": "docs/query-plans/using-explain.md",
+      "start": 365,
+      "end": 395,
+      "urls": [
+        "https://www.postgresql.org/docs/17/using-explain.html#USING-EXPLAIN-BASICS"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "PostgreSQL объединяет несколько индексов для условий с AND, выполняя отдельные сканирования каждого индекса с соответствующими условиями запроса, а затем логически объединяя (AND) результаты этих сканирований для идентификации строк. В предоставленных фрагментах конкретные узлы EXPLAIN, демонстрирующие именно этот механизм (например, BitmapAnd), не приведены; в примере EXPLAIN из фрагмента s:using-explain:365-395 показан Bitmap Index Scan, но он относится к одному индексу, а не к объединению нескольких.",
+    "source_ids": [
+      "s:indexes-bitmap-scans:1-14",
+      "s:using-explain:365-395"
+    ],
+    "status": "partial"
+  },
+  "context_chars": 6967,
+  "raw_answer": "{\n  \"answer\": \"PostgreSQL объединяет несколько индексов для условий с AND, выполняя отдельные сканирования каждого индекса с соответствующими условиями запроса, а затем логически объединяя (AND) результаты этих сканирований для идентификации строк. В предоставленных фрагментах конкретные узлы EXPLAIN, демонстрирующие именно этот механизм (например, BitmapAnd), не приведены; в примере EXPLAIN из фрагмента s:using-explain:365-395 показан Bitmap Index Scan, но он относится к одному индексу, а не к объединению нескольких.\",\n  \"source_ids\": [\n    \"s:indexes-bitmap-scans:1-14\",\n    \"s:using-explain:365-395\"\n  ],\n  \"status\": \"partial\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.724
+}

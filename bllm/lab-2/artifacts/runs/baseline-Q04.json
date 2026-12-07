@@ -1,0 +1,68 @@
+{
+  "case": "Q04",
+  "question": "Когда можно вернуть значения прямо из индексной записи, вообще не читая соответствующую страницу таблицы?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Когда можно вернуть значения прямо из индексной записи, вообще не читая соответствующую страницу таблицы?"
+      },
+      "ids": [
+        "s:indexes-examine:53-58",
+        "s:indexes-expressional:39-45",
+        "s:indexes-index-only-scans:96-116",
+        "s:indexes-index-only-scans:19-39",
+        "s:indexes-partial:110-124"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-examine:53-58",
+    "s:indexes-expressional:39-45",
+    "s:indexes-index-only-scans:96-116",
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-partial:110-124"
+  ],
+  "context_ids": [
+    "s:indexes-examine:53-58",
+    "s:indexes-expressional:39-45",
+    "s:indexes-index-only-scans:96-116",
+    "s:indexes-index-only-scans:19-39",
+    "s:indexes-partial:110-124"
+  ],
+  "citations": [
+    {
+      "id": "s:indexes-index-only-scans:19-39",
+      "path": "docs/indexes/indexes-index-only-scans.md",
+      "start": 19,
+      "end": 39,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-index-only-scans.html#INDEXES-INDEX-ONLY-SCANS"
+      ]
+    },
+    {
+      "id": "s:indexes-index-only-scans:96-116",
+      "path": "docs/indexes/indexes-index-only-scans.md",
+      "start": 96,
+      "end": 116,
+      "urls": [
+        "https://www.postgresql.org/docs/17/indexes-index-only-scans.html#INDEXES-INDEX-ONLY-SCANS"
+      ]
+    }
+  ],
+  "answer": {
+    "answer": "Значения можно вернуть прямо из индексной записи (index-only scan), не читая страницу таблицы, если: 1) тип индекса поддерживает index-only scans (например, B-tree всегда, GiST и SP-GiST для некоторых классов операторов); 2) запрос ссылается только на столбцы, хранящиеся в индексе; 3) индексная запись не помечена как устаревшая (бит visibility map сброшен), что позволяет избежать обращения к heap. В предоставленных фрагментах явно указаны первые два условия, а также упоминается, что если heap-кортеж всё равно нужно посетить, то получение значения из него не требует дополнительных затрат, что подразумевает необходимость проверки видимости для полного обхода heap.",
+    "source_ids": [
+      "s:indexes-index-only-scans:19-39",
+      "s:indexes-index-only-scans:96-116"
+    ],
+    "status": "partial"
+  },
+  "context_chars": 5342,
+  "raw_answer": "{\n  \"answer\": \"Значения можно вернуть прямо из индексной записи (index-only scan), не читая страницу таблицы, если: 1) тип индекса поддерживает index-only scans (например, B-tree всегда, GiST и SP-GiST для некоторых классов операторов); 2) запрос ссылается только на столбцы, хранящиеся в индексе; 3) индексная запись не помечена как устаревшая (бит visibility map сброшен), что позволяет избежать обращения к heap. В предоставленных фрагментах явно указаны первые два условия, а также упоминается, что если heap-кортеж всё равно нужно посетить, то получение значения из него не требует дополнительных затрат, что подразумевает необходимость проверки видимости для полного обхода heap.\",\n  \"source_ids\": [\n    \"s:indexes-index-only-scans:19-39\",\n    \"s:indexes-index-only-scans:96-116\"\n  ],\n  \"status\": \"partial\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 2.035
+}

@@ -1,0 +1,46 @@
+{
+  "case": "Q12",
+  "question": "Какой индекс чаще всего использовало наше production-приложение вчера с 12 до 13 часов?",
+  "mode": "baseline",
+  "events": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "Какой индекс чаще всего использовало наше production-приложение вчера с 12 до 13 часов?"
+      },
+      "ids": [
+        "s:indexes-examine:33-52",
+        "s:indexes-partial:1-40",
+        "s:using-explain:582-599",
+        "s:indexes-partial:42-84",
+        "s:using-explain:501-514"
+      ]
+    }
+  ],
+  "llm_calls": 1,
+  "retrieved_ids": [
+    "s:indexes-examine:33-52",
+    "s:indexes-partial:1-40",
+    "s:using-explain:582-599",
+    "s:indexes-partial:42-84",
+    "s:using-explain:501-514"
+  ],
+  "context_ids": [
+    "s:indexes-examine:33-52",
+    "s:indexes-partial:1-40",
+    "s:using-explain:582-599",
+    "s:indexes-partial:42-84",
+    "s:using-explain:501-514"
+  ],
+  "citations": [],
+  "answer": {
+    "answer": "В предоставленных фрагментах документации PostgreSQL 17 отсутствует информация о статистике использования индексов конкретным production-приложением за вчерашний день. Фрагменты описывают общие принципы работы индексов, частичных индексов и использования EXPLAIN, но не содержат данных мониторинга или логов вашего приложения.",
+    "source_ids": [],
+    "status": "insufficient_context"
+  },
+  "context_chars": 7837,
+  "raw_answer": "{\n  \"answer\": \"В предоставленных фрагментах документации PostgreSQL 17 отсутствует информация о статистике использования индексов конкретным production-приложением за вчерашний день. Фрагменты описывают общие принципы работы индексов, частичных индексов и использования EXPLAIN, но не содержат данных мониторинга или логов вашего приложения.\",\n  \"source_ids\": [],\n  \"status\": \"insufficient_context\"\n}",
+  "validation": "valid",
+  "stop": "baseline_complete",
+  "seconds": 1.122
+}

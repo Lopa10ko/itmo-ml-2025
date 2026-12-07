@@ -1,0 +1,276 @@
+{
+  "case": "Q11",
+  "question": "Сколько байт займёт будущий индекс таблицы заказов нашей компании сразу после завтрашней загрузки?",
+  "mode": "agent",
+  "events": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "estimate index size before creating index"
+      },
+      "ids": [
+        "s:indexes-partial:1-40",
+        "s:indexes-partial:163-194",
+        "s:indexes-examine:1-14",
+        "s:indexes-expressional:1-37",
+        "s:indexes-partial:126-161"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-partial:1-40",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 1,
+            "end": 40,
+            "excerpt": "## 11.8. Partial Indexes {#INDEXES-PARTIAL}\n\nA *partial index* is an index built over a subset of a table; the subset is defined by a conditional\nexpression (called the *predicate* of the partial index). The index contains entries only for those table\nrows that satisfy the predicate. Partial indexes are a specialized feature, but there are several situations\nin which they are useful.\n\nOne major reason for using a partial index is to avoid indexing common values. Since a query searching for a\ncommon value (one that accounts for more than a few percent of all the table rows) will not use the index\nanyway, there is no point in keeping those rows"
+          },
+          {
+            "id": "s:indexes-partial:163-194",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 163,
+            "end": 194,
+            "excerpt": "Keep in mind that setting up a partial index indicates that you know at least as much as the query planner\nknows, in particular you know when an index might be profitable. Forming this knowledge requires experience\nand understanding of how indexes in PostgreSQL work. In most cases, the advantage of a partial index over a\nregular index will be minimal. There are cases where they are quite counterproductive, as in\n[Example 11.4](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX4 \"Example 11.4. Do\nNot Use Partial Indexes as a Substitute for Partitioning\").\n\n**Example 11.4. Do Not Use Partial Indexes as a Substitute for P"
+          },
+          {
+            "id": "s:indexes-examine:1-14",
+            "path": "docs/indexes/indexes-examine.md",
+            "start": 1,
+            "end": 14,
+            "excerpt": "## 11.12. Examining Index Usage {#INDEXES-EXAMINE}\n\nAlthough indexes in PostgreSQL do not need maintenance or tuning, it is still important to check which\nindexes are actually used by the real-life query workload. Examining index usage for an individual query is\ndone with the [EXPLAIN](https://www.postgresql.org/docs/17/sql-explain.html \"EXPLAIN\") command; its\napplication for this purpose is illustrated in\n[Section 14.1](https://www.postgresql.org/docs/17/using-explain.html \"14.1. Using EXPLAIN\"). It is also\npossible to gather overall statistics about index usage in a running server, as described in\n[Section 27.2](https://www.postgresql.org/d"
+          },
+          {
+            "id": "s:indexes-expressional:1-37",
+            "path": "docs/indexes/indexes-expressional.md",
+            "start": 1,
+            "end": 37,
+            "excerpt": "## 11.7. Indexes on Expressions {#INDEXES-EXPRESSIONAL}\n\nAn index column need not be just a column of the underlying table, but can be a function or scalar\nexpression computed from one or more columns of the table. This feature is useful to obtain fast access to\ntables based on the results of computations.\n\nFor example, a common way to do case-insensitive comparisons is to use the `lower` function:\n\n```\nSELECT * FROM test1 WHERE lower(col1) = 'value';\n```\n\nThis query can use an index if one has been defined on the result of the `lower(col1)` function:\n\n```\nCREATE INDEX test1_lower_col1_idx ON test1 (lower(col1));\n```\n\nIf we were to declare th"
+          },
+          {
+            "id": "s:indexes-partial:126-161",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 126,
+            "end": 161,
+            "excerpt": "A third possible use for partial indexes does not require the index to be used in queries at all. The idea\nhere is to create a unique index over a subset of a table, as in\n[Example 11.3](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX3\n\"Example 11.3. Setting up a Partial Unique Index\"). This enforces uniqueness among the rows that satisfy the\nindex predicate, without constraining those that do not.\n\n**Example 11.3. Setting up a Partial Unique Index**\n\nSuppose that we have a table describing test outcomes. We wish to ensure that there is only one “successful”\nentry for a given subject and target combination, but ther"
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "pg_relation_size index size in bytes"
+      },
+      "ids": [
+        "s:using-explain:699-722",
+        "s:indexes-multicolumn:1-28",
+        "s:indexes-examine:1-14",
+        "s:indexes-index-only-scans:96-116",
+        "s:using-explain:70-107"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:using-explain:699-722",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 699,
+            "end": 722,
+            "excerpt": "### 14.1.3. Caveats {#USING-EXPLAIN-CAVEATS}\n\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal\nexecution of the same query. First, since no output rows are delivered to the client, network transmission\ncosts are not included. I/O conversion costs are not included either unless `SERIALIZE` is specified.\nSecond, the measurement overhead added by `EXPLAIN ANALYZE` can be significant, especially on machines with\nslow `gettimeofday()` operating-system calls. You can use the\n[pg_test_timing](https://www.postgresql.org/docs/17/pgtesttiming.html \"pg_test_timing\") tool to measure the\noverhead of t"
+          },
+          {
+            "id": "s:indexes-multicolumn:1-28",
+            "path": "docs/indexes/indexes-multicolumn.md",
+            "start": 1,
+            "end": 28,
+            "excerpt": "## 11.3. Multicolumn Indexes {#INDEXES-MULTICOLUMN}\n\nAn index can be defined on more than one column of a table. For example, if you have a table of this form:\n\n```\nCREATE TABLE test2 (\n  major int,\n  minor int,\n  name varchar\n);\n```\n\n(say, you keep your `/dev` directory in a database...) and you frequently issue queries like:\n\n```\nSELECT name FROM test2 WHERE major = constant AND minor = constant;\n```\n\nthen it might be appropriate to define an index on the columns `major` and `minor` together, e.g.:\n\n```\nCREATE INDEX test2_mm_idx ON test2 (major, minor);\n```\n\nCurrently, only the B-tree, GiST, GIN, and BRIN index types support multiple-key-co"
+          },
+          {
+            "id": "s:indexes-examine:1-14",
+            "path": "docs/indexes/indexes-examine.md",
+            "start": 1,
+            "end": 14,
+            "excerpt": "## 11.12. Examining Index Usage {#INDEXES-EXAMINE}\n\nAlthough indexes in PostgreSQL do not need maintenance or tuning, it is still important to check which\nindexes are actually used by the real-life query workload. Examining index usage for an individual query is\ndone with the [EXPLAIN](https://www.postgresql.org/docs/17/sql-explain.html \"EXPLAIN\") command; its\napplication for this purpose is illustrated in\n[Section 14.1](https://www.postgresql.org/docs/17/using-explain.html \"14.1. Using EXPLAIN\"). It is also\npossible to gather overall statistics about index usage in a running server, as described in\n[Section 27.2](https://www.postgresql.org/d"
+          },
+          {
+            "id": "s:indexes-index-only-scans:96-116",
+            "path": "docs/indexes/indexes-index-only-scans.md",
+            "start": 96,
+            "end": 116,
+            "excerpt": "It's wise to be conservative about adding non-key payload columns to an index, especially wide columns. If\nan index tuple exceeds the maximum size allowed for the index type, data insertion will fail. In any case,\nnon-key columns duplicate data from the index's table and bloat the size of the index, thus potentially\nslowing searches. And remember that there is little point in including payload columns in an index unless\nthe table changes slowly enough that an index-only scan is likely to not need to access the heap. If the\nheap tuple must be visited anyway, it costs nothing more to get the column's value from there. Other\nrestrictions are tha"
+          },
+          {
+            "id": "s:using-explain:70-107",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 70,
+            "end": 107,
+            "excerpt": "The `rows` value is a little tricky because it is not the number of rows processed or scanned by the plan\nnode, but rather the number emitted by the node. This is often less than the number scanned, as a result of\nfiltering by any `WHERE`-clause conditions that are being applied at the node. Ideally the top-level rows\nestimate will approximate the number of rows actually returned, updated, or deleted by the query.\n\nReturning to our example:\n\n```\nEXPLAIN SELECT * FROM tenk1;\n\n                         QUERY PLAN\n-------------------------------------------------------------\n Seq Scan on tenk1  (cost=0.00..445.00 rows=10000 width=244)\n```\n\nThese "
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "pg_relation_size function returns size of relation in bytes"
+      },
+      "ids": [
+        "s:using-explain:47-68",
+        "s:using-explain:699-722",
+        "s:using-explain:109-133",
+        "s:using-explain:70-107",
+        "s:using-explain:1-17"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:using-explain:47-68",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 47,
+            "end": 68,
+            "excerpt": "- Estimated start-up cost. This is the time expended before the output phase can begin, e.g., time to do the\nsorting in a sort node.\n- Estimated total cost. This is stated on the assumption that the plan node is run to completion, i.e., all\navailable rows are retrieved. In practice a node's parent node might stop short of reading all available\nrows (see the `LIMIT` example below).\n- Estimated number of rows output by this plan node. Again, the node is assumed to be run to completion.\n- Estimated average width of rows output by this plan node (in bytes).\n\nThe costs are measured in arbitrary units determined by the planner's cost parameters (se"
+          },
+          {
+            "id": "s:using-explain:699-722",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 699,
+            "end": 722,
+            "excerpt": "### 14.1.3. Caveats {#USING-EXPLAIN-CAVEATS}\n\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal\nexecution of the same query. First, since no output rows are delivered to the client, network transmission\ncosts are not included. I/O conversion costs are not included either unless `SERIALIZE` is specified.\nSecond, the measurement overhead added by `EXPLAIN ANALYZE` can be significant, especially on machines with\nslow `gettimeofday()` operating-system calls. You can use the\n[pg_test_timing](https://www.postgresql.org/docs/17/pgtesttiming.html \"pg_test_timing\") tool to measure the\noverhead of t"
+          },
+          {
+            "id": "s:using-explain:109-133",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 109,
+            "end": 133,
+            "excerpt": "Notice that the `EXPLAIN` output shows the `WHERE` clause being applied as a “filter” condition attached to\nthe Seq Scan plan node. This means that the plan node checks the condition for each row it scans, and\noutputs only the ones that pass the condition. The estimate of output rows has been reduced because of the\n`WHERE` clause. However, the scan will still have to visit all 10000 rows, so the cost hasn't decreased; in\nfact it has gone up a bit (by 10000 *\n[cpu_operator_cost](https://www.postgresql.org/docs/17/runtime-config-query.html#GUC-CPU-OPERATOR-COST), to\nbe exact) to reflect the extra CPU time spent checking the `WHERE` condition.\n\n"
+          },
+          {
+            "id": "s:using-explain:70-107",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 70,
+            "end": 107,
+            "excerpt": "The `rows` value is a little tricky because it is not the number of rows processed or scanned by the plan\nnode, but rather the number emitted by the node. This is often less than the number scanned, as a result of\nfiltering by any `WHERE`-clause conditions that are being applied at the node. Ideally the top-level rows\nestimate will approximate the number of rows actually returned, updated, or deleted by the query.\n\nReturning to our example:\n\n```\nEXPLAIN SELECT * FROM tenk1;\n\n                         QUERY PLAN\n-------------------------------------------------------------\n Seq Scan on tenk1  (cost=0.00..445.00 rows=10000 width=244)\n```\n\nThese "
+          },
+          {
+            "id": "s:using-explain:1-17",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 1,
+            "end": 17,
+            "excerpt": "## 14.1. Using `EXPLAIN` {#USING-EXPLAIN}\n\nPostgreSQL devises a *query plan* for each query it receives. Choosing the right plan to match the query\nstructure and the properties of the data is absolutely critical for good performance, so the system includes\na complex *planner* that tries to choose good plans. You can use the\n[`EXPLAIN`](https://www.postgresql.org/docs/17/sql-explain.html \"EXPLAIN\") command to see what query plan\nthe planner creates for any query. Plan-reading is an art that requires some experience to master, but this\nsection attempts to cover the basics.\n\nExamples in this section are drawn from the regression test database af"
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "tool": "grep_corpus",
+      "arguments": {
+        "pattern": "pg_relation_size"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 5,
+      "tool": "search_fulltext",
+      "arguments": {
+        "query": "pg_relation_size"
+      },
+      "ids": [],
+      "result": {
+        "hits": []
+      }
+    },
+    {
+      "step": 6,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "estimate how large an index will be before creating it"
+      },
+      "ids": [
+        "s:indexes-intro:76-87",
+        "s:indexes-examine:1-14",
+        "s:indexes-partial:1-40",
+        "s:indexes-partial:163-194",
+        "s:using-explain:699-722"
+      ],
+      "result": {
+        "hits": [
+          {
+            "id": "s:indexes-intro:76-87",
+            "path": "docs/indexes/indexes-intro.md",
+            "start": 76,
+            "end": 87,
+            "excerpt": "Creating an index on a large table can take a long time. By default, PostgreSQL allows reads (`SELECT`\nstatements) to occur on the table in parallel with index creation, but writes (`INSERT`, `UPDATE`, `DELETE`)\nare blocked until the index build is finished. In production environments this is often unacceptable. It is\npossible to allow writes to occur in parallel with index creation, but there are several caveats to be aware\nof — for more information see [Building Indexes\nConcurrently](https://www.postgresql.org/docs/17/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY \"Building\nIndexes Concurrently\").\n\nAfter an index is created, the system h"
+          },
+          {
+            "id": "s:indexes-examine:1-14",
+            "path": "docs/indexes/indexes-examine.md",
+            "start": 1,
+            "end": 14,
+            "excerpt": "## 11.12. Examining Index Usage {#INDEXES-EXAMINE}\n\nAlthough indexes in PostgreSQL do not need maintenance or tuning, it is still important to check which\nindexes are actually used by the real-life query workload. Examining index usage for an individual query is\ndone with the [EXPLAIN](https://www.postgresql.org/docs/17/sql-explain.html \"EXPLAIN\") command; its\napplication for this purpose is illustrated in\n[Section 14.1](https://www.postgresql.org/docs/17/using-explain.html \"14.1. Using EXPLAIN\"). It is also\npossible to gather overall statistics about index usage in a running server, as described in\n[Section 27.2](https://www.postgresql.org/d"
+          },
+          {
+            "id": "s:indexes-partial:1-40",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 1,
+            "end": 40,
+            "excerpt": "## 11.8. Partial Indexes {#INDEXES-PARTIAL}\n\nA *partial index* is an index built over a subset of a table; the subset is defined by a conditional\nexpression (called the *predicate* of the partial index). The index contains entries only for those table\nrows that satisfy the predicate. Partial indexes are a specialized feature, but there are several situations\nin which they are useful.\n\nOne major reason for using a partial index is to avoid indexing common values. Since a query searching for a\ncommon value (one that accounts for more than a few percent of all the table rows) will not use the index\nanyway, there is no point in keeping those rows"
+          },
+          {
+            "id": "s:indexes-partial:163-194",
+            "path": "docs/indexes/indexes-partial.md",
+            "start": 163,
+            "end": 194,
+            "excerpt": "Keep in mind that setting up a partial index indicates that you know at least as much as the query planner\nknows, in particular you know when an index might be profitable. Forming this knowledge requires experience\nand understanding of how indexes in PostgreSQL work. In most cases, the advantage of a partial index over a\nregular index will be minimal. There are cases where they are quite counterproductive, as in\n[Example 11.4](https://www.postgresql.org/docs/17/indexes-partial.html#INDEXES-PARTIAL-EX4 \"Example 11.4. Do\nNot Use Partial Indexes as a Substitute for Partitioning\").\n\n**Example 11.4. Do Not Use Partial Indexes as a Substitute for P"
+          },
+          {
+            "id": "s:using-explain:699-722",
+            "path": "docs/query-plans/using-explain.md",
+            "start": 699,
+            "end": 722,
+            "excerpt": "### 14.1.3. Caveats {#USING-EXPLAIN-CAVEATS}\n\nThere are two significant ways in which run times measured by `EXPLAIN ANALYZE` can deviate from normal\nexecution of the same query. First, since no output rows are delivered to the client, network transmission\ncosts are not included. I/O conversion costs are not included either unless `SERIALIZE` is specified.\nSecond, the measurement overhead added by `EXPLAIN ANALYZE` can be significant, especially on machines with\nslow `gettimeofday()` operating-system calls. You can use the\n[pg_test_timing](https://www.postgresql.org/docs/17/pgtesttiming.html \"pg_test_timing\") tool to measure the\noverhead of t"
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 7,
+  "retrieved_ids": [
+    "s:indexes-partial:1-40",
+    "s:indexes-partial:163-194",
+    "s:indexes-examine:1-14",
+    "s:indexes-expressional:1-37",
+    "s:indexes-partial:126-161",
+    "s:using-explain:699-722",
+    "s:indexes-multicolumn:1-28",
+    "s:indexes-index-only-scans:96-116",
+    "s:using-explain:70-107",
+    "s:using-explain:47-68",
+    "s:using-explain:109-133",
+    "s:using-explain:1-17",
+    "s:indexes-intro:76-87"
+  ],
+  "context_ids": [
+    "s:using-explain:699-722",
+    "s:indexes-partial:1-40",
+    "s:indexes-examine:1-14",
+    "s:using-explain:47-68",
+    "s:indexes-intro:76-87",
+    "s:indexes-multicolumn:1-28"
+  ],
+  "citations": [],
+  "answer": {
+    "answer": "Недостаточно контекста. Предоставленные фрагменты документации PostgreSQL 17 не содержат информации о конкретной таблице заказов вашей компании, её структуре, количестве строк, типах данных или параметрах будущего индекса, необходимых для расчёта его размера в байтах.",
+    "source_ids": [],
+    "status": "insufficient_context"
+  },
+  "stop": "step_limit",
+  "context_chars": 8574,
+  "raw_answer": "{\n  \"answer\": \"Недостаточно контекста. Предоставленные фрагменты документации PostgreSQL 17 не содержат информации о конкретной таблице заказов вашей компании, её структуре, количестве строк, типах данных или параметрах будущего индекса, необходимых для расчёта его размера в байтах.\",\n  \"source_ids\": [],\n  \"status\": \"insufficient_context\"\n}",
+  "validation": "valid",
+  "seconds": 4.28
+}
