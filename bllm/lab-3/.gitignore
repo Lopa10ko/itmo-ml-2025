@@ -1,0 +1,23 @@
+.env
+.env.*
+!/.env.example
+.venv/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.zip
+/uv.lock
+/dist/
+/build/
+/SPECIFICATION.md
+/docs/architecture.py
+/docs/architecture.svg
+
+# Keep new runs local. The submission reports and journals are tracked explicitly.
+/artifacts/runs/
+
+!/data/
+/data/*
+!/data/energy-deu-fra-pol.csv
+!/data/energy-deu-fra-pol.provenance.json

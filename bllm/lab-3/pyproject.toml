@@ -1,0 +1,32 @@
+[project]
+name = "itmo-energy-report"
+version = "0.1.0"
+description = "Lab 3: analytical reports with isolated Deep Agents subagents"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "deepagents==0.7.48",
+    "langchain-openai>=1.8.8,<2",
+    "pydantic-settings>=2,<3",
+    "httpx>=0.28,<1",
+    "pandas>=2.2,<4",
+    "plotly>=6.1.1,<7",
+    "kaleido>=1,<2",
+    "ddgs>=9,<10",
+    "trafilatura>=2,<3",
+]
+
+[project.scripts]
+report = "energy_report.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["energy_report*"]
+
+[tool.setuptools.package-data]
+energy_report = ["report.html"]
