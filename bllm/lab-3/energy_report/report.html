@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>
+body {font: 16px/1.6 system-ui, sans-serif; color: #17212b; margin: 0; background: #f5f7f8}
+main {max-width: 1040px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem); background: white}
+header {border-bottom: 3px solid #176a67; padding-bottom: 1.1rem}
+h1 {font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: .55rem 0 1rem}
+h2 {margin-top: 2rem; line-height: 1.25}
+.status {font-weight: 700; color: #176a67}
+a {color: #075589}
+figure {margin: 1.5rem 0; padding: .5rem; border: 1px solid #dfe5e7}
+img {width: 100%; height: auto; display: block}
+figcaption {margin: .5rem; color: #354859}
+table {border-collapse: collapse; width: 100%; font-size: .95rem}
+th, td {text-align: left; padding: .4rem; border-bottom: 1px solid #dfe5e7}
+tr:target {background: #fff3bf}
+</style>
+</head>
+<body><main>
+<header><span class="status">$status</span><h1>$title</h1><p>$objective</p><p>$scope</p></header>
+<section><h2>Summary</h2><p>$summary</p></section>
+<section><h2>Data analysis</h2><p>$analysis</p>$metrics$figures</section>
+<section><h2>External findings</h2><ul>$findings</ul></section>
+<section><h2>Discussion</h2><p>$discussion</p></section>
+<section><h2>Conclusions</h2><p>$conclusions</p><h3>Limitations</h3><ul>$limitations</ul><h3>Further work</h3><ul>$future_work</ul></section>
+<section><h2>Sources</h2><ol>$sources</ol></section>
+</main></body>
+</html>
